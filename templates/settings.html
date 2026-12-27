@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4 mb-5" style="max-width: 600px;">
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4>Change Password</h4>
+            <form method="POST" action="{{ url_for('settings') }}">
+                <label class="form-label mt-2">Current password</label>
+                <input type="password" name="old_password" class="form-control" required>
+                <label class="form-label mt-2">New password (minimum 8 characters)</label>
+                <input type="password" name="new_password" class="form-control" minlength="8" required>
+                <label class="form-label mt-2">Confirm new password</label>
+                <input type="password" name="confirm_password" class="form-control" minlength="8" required>
+                <button type="submit" class="btn btn-primary mt-3">Update Password</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h4>Data Backup</h4>
+            <p>Download a copy of all school data and store it on a USB drive or cloud storage.</p>
+            <form method="POST" action="{{ url_for('download_backup') }}">
+                <button type="submit" class="btn btn-success">Download Backup</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

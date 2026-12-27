@@ -1,0 +1,234 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Profile - SchoolDesk{% endblock %}
+
+{% block content %}
+
+<div class="profile-page">
+
+    <!-- Page Heading -->
+    <div class="profile-page-heading">
+        <h3>My Profile</h3>
+        <p>Manage your personal information and administrator account.</p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Main Profile Card -->
+        <div class="col-lg-8">
+
+            <div class="profile-main-card profile-animated-card">
+
+                <!-- Centered Profile Identity -->
+                <div class="profile-identity">
+
+                    <div class="profile-avatar">
+                        {% if profile['profile_photo'] %}
+                            <img
+                                src="{{ url_for('static', filename=profile['profile_photo']) }}"
+                                alt="Profile Photo"
+                                class="profile-avatar-image"
+                            >
+                        {% else %}
+                            <i class="bi bi-person-fill"></i>
+                        {% endif %}
+                    </div>
+
+                    <div class="profile-identity-text">
+                        <h4>{{ profile['owner_name'] or 'Administrator' }}</h4>
+                        <p>
+                            <i class="bi bi-shield-check me-1"></i>
+                            School Administrator
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Profile Form -->
+                <div class="profile-content">
+
+                    <div class="profile-form-heading">
+                        <div>
+                            <h5 class="profile-section-title">
+                                Personal Information
+                            </h5>
+                            <p class="profile-section-subtitle">
+                                Update your personal details below.
+                            </p>
+                        </div>
+
+                        <div class="profile-heading-icon">
+                            <i class="bi bi-person-lines-fill"></i>
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('profile') }}">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label class="profile-form-label">
+                                    Owner Full Name
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="owner_name"
+                                    class="form-control profile-form-control"
+                                    placeholder="Enter your full name"
+                                    value="{{ profile['owner_name'] or '' }}"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="profile-form-label">
+                                    Username
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control profile-form-control profile-readonly-control"
+                                    value="{{ account['username'] }}"
+                                    readonly
+                                >
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="profile-form-label">
+                                    Phone Number
+                                </label>
+
+                                <input
+                                    type="tel"
+                                    name="phone"
+                                    class="form-control profile-form-control"
+                                    placeholder="Enter phone number"
+                                    value="{{ profile['phone'] or '' }}"
+                                >
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="profile-form-label">
+                                    Email Address
+                                </label>
+
+                                <input
+                                    type="email"
+                                    name="email"
+                                    class="form-control profile-form-control"
+                                    placeholder="Enter email address"
+                                    value="{{ profile['email'] or '' }}"
+                                >
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex justify-content-end mt-4">
+                            <button
+                                type="submit"
+                                class="btn profile-save-btn"
+                            >
+                                <i class="bi bi-check-circle me-2"></i>
+                                Save Changes
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Right Information Panels -->
+        <div class="col-lg-4">
+
+            <!-- Account Overview Card -->
+            <div class="profile-side-card profile-animated-card mb-4">
+
+                <h6 class="profile-side-heading">
+                    <span class="profile-side-heading-icon">
+                        <i class="bi bi-person-badge"></i>
+                    </span>
+                    Account Overview
+                </h6>
+
+                <div class="profile-info-row">
+
+                    <div class="profile-info-icon">
+                        <i class="bi bi-person"></i>
+                    </div>
+
+                    <div class="profile-info-text">
+                        <small>Username</small>
+                        <strong>{{ account['username'] }}</strong>
+                    </div>
+
+                </div>
+
+                <div class="profile-info-row">
+
+                    <div class="profile-info-icon">
+                        <i class="bi bi-telephone"></i>
+                    </div>
+
+                    <div class="profile-info-text">
+                        <small>Phone Number</small>
+                        <strong>
+                            {{ profile['phone'] or 'Not added yet' }}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div class="profile-info-row mb-0">
+
+                    <div class="profile-info-icon">
+                        <i class="bi bi-envelope"></i>
+                    </div>
+
+                    <div class="profile-info-text">
+                        <small>Email Address</small>
+                        <strong>
+                            {{ profile['email'] or 'Not added yet' }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Account Security Card -->
+            <div class="profile-side-card profile-animated-card">
+
+                <h6 class="profile-side-heading">
+                    <span class="profile-side-heading-icon security-icon">
+                        <i class="bi bi-shield-lock"></i>
+                    </span>
+                    Account Security
+                </h6>
+
+                <div class="profile-security-note">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Your administrator account is protected by your login
+                    credentials. Password management will be available
+                    in the next update.
+                </div>
+
+                <div class="profile-security-status">
+                    <span class="security-status-dot"></span>
+                    Account Protection Active
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

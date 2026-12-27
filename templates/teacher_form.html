@@ -1,0 +1,214 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | SchoolDesk{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="teacher-form-page-header mb-4">
+
+    <div class="teacher-form-header-icon">
+        <i class="bi bi-person-plus-fill"></i>
+    </div>
+
+    <div>
+        <h1>{{ page_title }}</h1>
+        <p>Enter and manage teacher information easily.</p>
+    </div>
+
+</div>
+
+
+<!-- TEACHER FORM CARD -->
+<div class="teacher-form-card">
+
+    <div class="teacher-form-card-header">
+        <div>
+            <h2>
+                <i class="bi bi-person-lines-fill"></i>
+                Teacher Information
+            </h2>
+            <p>Fill in the details below to save teacher information.</p>
+        </div>
+    </div>
+
+    <form method="POST">
+
+        <!-- PERSONAL INFORMATION -->
+        <div class="teacher-form-section">
+
+            <div class="teacher-form-section-title">
+                <i class="bi bi-person-fill"></i>
+                Personal Information
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <label class="form-label">Teacher ID <span>*</span></label>
+                    <input
+                        type="text"
+                        name="teacher_id"
+                        class="form-control"
+                        placeholder="Enter teacher ID"
+                        required
+                        value="{{ teacher.teacher_id if teacher else '' }}"
+                    >
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Full Name <span>*</span></label>
+                    <input
+                        type="text"
+                        name="full_name"
+                        class="form-control"
+                        placeholder="Enter full name"
+                        required
+                        value="{{ teacher.full_name if teacher else '' }}"
+                    >
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Father Name</label>
+                    <input
+                        type="text"
+                        name="father_name"
+                        class="form-control"
+                        placeholder="Enter father name"
+                        value="{{ teacher.father_name if teacher else '' }}"
+                    >
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Gender</label>
+                    <select name="gender" class="form-select">
+                        <option value="">Select Gender</option>
+
+                        <option value="Male" {% if teacher and teacher.gender == 'Male' %}selected{% endif %}>Male</option>
+
+                        <option value="Female" {% if teacher and teacher.gender == 'Female' %}selected{% endif %}>Female</option>
+
+                        <option value="Other" {% if teacher and teacher.gender == 'Other' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CONTACT INFORMATION -->
+        <div class="teacher-form-section">
+
+            <div class="teacher-form-section-title">
+                <i class="bi bi-telephone-fill"></i>
+                Contact Information
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <label class="form-label">Phone</label>
+                    <input
+                        type="text"
+                        name="phone"
+                        class="form-control"
+                        placeholder="Enter phone number"
+                        value="{{ teacher.phone if teacher else '' }}"
+                    >
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input
+                        type="email"
+                        name="email"
+                        class="form-control"
+                        placeholder="Enter email address"
+                        value="{{ teacher.email if teacher else '' }}"
+                    >
+                </div>
+
+                <div class="col-md-12">
+                    <label class="form-label">Address</label>
+                    <textarea
+                        name="address"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Enter complete address"
+                    >{{ teacher.address if teacher else '' }}</textarea>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PROFESSIONAL INFORMATION -->
+        <div class="teacher-form-section">
+
+            <div class="teacher-form-section-title">
+                <i class="bi bi-mortarboard-fill"></i>
+                Professional Information
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <label class="form-label">Qualification</label>
+                    <input
+                        type="text"
+                        name="qualification"
+                        class="form-control"
+                        placeholder="e.g. MA, MSc, B.Ed"
+                        value="{{ teacher.qualification if teacher else '' }}"
+                    >
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Subject</label>
+                    <input
+                        type="text"
+                        name="subject"
+                        class="form-control"
+                        placeholder="Enter teaching subject"
+                        value="{{ teacher.subject if teacher else '' }}"
+                    >
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Joining Date</label>
+                    <input
+                        type="date"
+                        name="joining_date"
+                        class="form-control"
+                        value="{{ teacher.joining_date if teacher else '' }}"
+                    >
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- FORM ACTIONS -->
+        <div class="teacher-form-actions">
+
+            <a href="{{ url_for('teachers') }}" class="teacher-cancel-btn">
+                <i class="bi bi-x-circle"></i>
+                Cancel
+            </a>
+
+            <button type="submit" class="teacher-save-btn">
+                <i class="bi bi-check-circle-fill"></i>
+                Save Teacher
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

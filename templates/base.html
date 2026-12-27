@@ -1,0 +1,445 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}SchoolDesk{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Bootstrap Icons -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Custom CSS -->
+    <link
+        href="{{ url_for('static', filename='style.css') }}"
+        rel="stylesheet"
+    >
+        <!-- SchoolDesk PWA -->
+    <meta name="theme-color" content="#102d52">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="SchoolDesk">
+
+    <link
+        rel="manifest"
+        href="{{ url_for('static', filename='manifest.webmanifest') }}"
+    >
+
+    <link
+        rel="apple-touch-icon"
+        href="{{ url_for('static', filename='icons/schooldesk-192.png') }}"
+    >
+</head>
+    <!-- SchoolDesk Service Worker -->
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", function () {
+                navigator.serviceWorker.register("/service-worker.js")
+                    .then(function (registration) {
+                        console.log("SchoolDesk PWA is ready:", registration.scope);
+                    })
+                    .catch(function (error) {
+                        console.error("PWA registration failed:", error);
+                    });
+            });
+        }
+    </script>
+<body class="schooldesk-body">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="school-sidebar" id="schoolSidebar">
+
+        <!-- Brand -->
+        <div class="sidebar-brand">
+
+            <div class="brand-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+
+            <div class="brand-text">
+                <h4>SchoolDesk</h4>
+                <span>Management System</span>
+            </div>
+
+            <button
+                type="button"
+                class="sidebar-close-btn"
+                id="sidebarClose"
+                aria-label="Close sidebar"
+            >
+                <i class="bi bi-x-lg"></i>
+            </button>
+
+        </div>
+
+        <!-- Navigation -->
+        <nav class="sidebar-navigation">
+
+            <!-- Dashboard -->
+            <a
+                href="{{ url_for('dashboard') }}"
+                class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+            >
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <!-- Students -->
+            <a
+                href="{{ url_for('students') }}"
+                class="sidebar-link {% if request.endpoint == 'students' %}active{% endif %}"
+            >
+                <i class="bi bi-people-fill"></i>
+                <span>Students</span>
+            </a>
+
+           
+<!-- Teachers -->
+<a
+    href="{{ url_for('teachers') }}"
+    class="sidebar-link {% if request.endpoint in ['teachers', 'add_teacher', 'edit_teacher'] %}active{% endif %}"
+>
+    <i class="bi bi-person-workspace"></i>
+    <span>Teachers</span>
+</a>
+
+
+            <!-- Attendance -->
+            <a
+                href="{{ url_for('attendance') }}"
+                class="sidebar-link {% if request.endpoint == 'attendance' %}active{% endif %}"
+            >
+                <i class="bi bi-calendar-check-fill"></i>
+                <span>Attendance</span>
+            </a>
+
+            <!-- Attendance History -->
+            <a
+                href="{{ url_for('attendance_history') }}"
+                class="sidebar-link {% if request.endpoint == 'attendance_history' %}active{% endif %}"
+            >
+                <i class="bi bi-clock-history"></i>
+                <span>Attendance History</span>
+            </a>
+            <!-- Fees -->
+            <a
+                href="{{ url_for('fees') }}"
+                class="sidebar-link {% if request.endpoint == 'fees' %}active{% endif %}"
+            >
+                <i class="bi bi-wallet2"></i>
+                <span>Fees</span>
+            </a>
+
+            <!-- Fee Settings -->
+            <a
+                href="{{ url_for('fee_settings') }}"
+                class="sidebar-link {% if request.endpoint == 'fee_settings' %}active{% endif %}"
+            >
+                <i class="bi bi-gear-fill"></i>
+                <span>Fee Settings</span>
+            </a>
+
+            <!-- Exams -->
+            <a
+                href="{{ url_for('exams') }}"
+                class="sidebar-link {% if request.endpoint == 'exams' %}active{% endif %}"
+            >
+                <i class="bi bi-journal-text"></i>
+                <span>Exams</span>
+            </a>
+
+            <!-- Results -->
+            <a
+                href="{{ url_for('results') }}"
+                class="sidebar-link {% if request.endpoint == 'results' %}active{% endif %}"
+            >
+                <i class="bi bi-bar-chart-fill"></i>
+                <span>Results</span>
+            </a>
+
+<a href="{{ url_for('settings') }}" class="sidebar-link">
+    <i class="bi bi-shield-lock"></i>
+    <span>Settings</span>
+</a>
+            <!-- Profile -->
+            <a
+                href="{{ url_for('profile') }}"
+                class="sidebar-link {% if request.endpoint == 'profile' %}active{% endif %}"
+            >
+                <i class="bi bi-person-circle"></i>
+                <span>Profile</span>
+            </a>
+
+        </nav>
+        
+<!-- Sidebar Bottom -->
+<div class="sidebar-school-info sidebar-brand-bottom">
+
+    <div class="sidebar-bottom-logo">
+        <i class="bi bi-mortarboard-fill"></i>
+        <div>
+            <strong>SchoolDesk</strong>
+        </div>
+    </div>
+
+    <div class="sidebar-academic-year">
+        <i class="bi bi-calendar3"></i>
+        <span>Academic Year</span>
+        <strong>{{ now().year }}</strong>
+    </div>
+
+    <form method="POST" action="{{ url_for('logout') }}">
+        <button type="submit" class="sidebar-logout">
+            <i class="bi bi-box-arrow-left"></i>
+            <span>Logout</span>
+        </button>
+    </form>
+
+</div>
+
+    </aside>
+
+    <!-- RIGHT MAIN AREA -->
+    <div class="school-main-area">
+
+     
+        <!-- TOP HEADER -->
+         {% if request.endpoint == 'dashboard' %}
+        <header class="school-topbar premium-topbar">
+
+            <div class="topbar-left-area">
+
+                <button
+                    type="button"
+                    class="sidebar-toggle-btn"
+                    id="sidebarToggle"
+                    aria-label="Open sidebar"
+                >
+                    <i class="bi bi-list"></i>
+                </button>
+
+                {% if request.endpoint == 'dashboard' %}
+
+                    <div class="topbar-brand-icon">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+
+                    <div class="topbar-heading">
+                        <h5>Dashboard</h5>
+
+                        <p>
+                            <span class="topbar-welcome-dot"></span>
+                            Welcome to SchoolDesk
+                        </p>
+                    </div>
+
+                {% else %}
+
+                    <div class="topbar-heading">
+                        <h5>
+                            {% if request.endpoint in ['students', 'add_student', 'edit_student'] %}
+                                Students Management
+                            {% elif request.endpoint in ['teachers', 'add_teacher', 'edit_teacher'] %}
+                                Teachers Management
+                            {% else %}
+                                School Management
+                            {% endif %}
+                        </h5>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <div class="topbar-right-area">
+
+                <div class="topbar-profile-container">
+
+                    <!-- Profile Photo Upload -->
+                    <form
+                        method="POST"
+                        action="{{ url_for('upload_profile_photo') }}"
+                        enctype="multipart/form-data"
+                        id="headerPhotoForm"
+                        class="topbar-photo-form"
+                    >
+
+                        <label
+                            for="headerPhotoInput"
+                            class="topbar-user-icon photo-upload-trigger"
+                            title="Change profile photo"
+                        >
+
+                            {% if session.get('profile_photo') %}
+
+                                <img
+                                    src="{{ url_for('static', filename=session.get('profile_photo')) }}"
+                                    alt="Administrator Profile"
+                                    class="topbar-profile-image"
+                                >
+
+                            {% else %}
+
+                                <i class="bi bi-person-fill"></i>
+
+                            {% endif %}
+
+                            <span class="topbar-photo-edit">
+                                <i class="bi bi-camera-fill"></i>
+                            </span>
+
+                            <input
+                                type="file"
+                                name="profile_photo"
+                                id="headerPhotoInput"
+                                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                hidden
+                            >
+
+                        </label>
+
+                    </form>
+
+                    <!-- Profile Link -->
+                    <a
+                        href="{{ url_for('profile') }}"
+                        class="topbar-profile-link"
+                        title="Open Profile Settings"
+                    >
+
+                        <div class="topbar-user-text">
+
+                            <strong>
+                                {{ session.get('owner_name') or 'Administrator' }}
+                            </strong>
+
+                            <small>
+                                <i class="bi bi-shield-check"></i>
+                                School Administrator
+                            </small>
+
+                        </div>
+
+                        <div class="topbar-profile-arrow">
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </header>
+        {% endif %}
+
+        <!-- Main Content -->
+        <main class="school-page-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div
+                            class="alert
+                            {{ 'alert-success' if category == 'success' else 'alert-danger' }}
+                            alert-dismissible fade show"
+                            role="alert"
+                        >
+
+                            {{ message }}
+
+                            <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close"
+                            ></button>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+    </div>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Sidebar and Profile Photo JavaScript -->
+    <script>
+
+        const sidebar = document.getElementById("schoolSidebar");
+        const overlay = document.getElementById("sidebarOverlay");
+
+        const toggleButton = document.getElementById("sidebarToggle");
+        const closeButton = document.getElementById("sidebarClose");
+
+        function openSidebar() {
+            sidebar.classList.add("sidebar-open");
+            overlay.classList.add("overlay-visible");
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove("sidebar-open");
+            overlay.classList.remove("overlay-visible");
+        }
+
+        if (toggleButton && closeButton && overlay && sidebar) {
+            toggleButton.addEventListener("click", openSidebar);
+            closeButton.addEventListener("click", closeSidebar);
+            overlay.addEventListener("click", closeSidebar);
+        }
+
+        // Automatically upload selected profile photo
+        const photoInput = document.getElementById("headerPhotoInput");
+        const photoForm = document.getElementById("headerPhotoForm");
+
+        if (photoInput && photoForm) {
+
+            photoInput.addEventListener("change", function () {
+
+                if (photoInput.files.length > 0) {
+                    photoForm.submit();
+                }
+
+            });
+
+        }
+
+        // Prevent clicks on upcoming menu items
+        document.querySelectorAll(".sidebar-link-disabled").forEach(function (link) {
+
+            link.addEventListener("click", function (event) {
+                event.preventDefault();
+            });
+
+        });
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+.att-report * { box-sizing: border-box; }
+.att-report { max-width: 1400px; margin: auto; padding: 25px; color: #243247; }
+.att-report h1 { margin-bottom: 8px; }
+.att-report .subtitle { color: #64748b; margin-bottom: 25px; }
+.att-report .panel { background: white; padding: 22px; margin-bottom: 24px; border-radius: 12px; box-shadow: 0 3px 12px rgba(0,0,0,.05); }
+.att-report .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 15px; }
+.att-report .field { display: flex; flex-direction: column; gap: 7px; min-width: 190px; }
+.att-report label { font-weight: bold; }
+.att-report input, .att-report select { padding: 11px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 14px; }
+.att-report button, .att-report .button { padding: 11px; border-radius: 7px; font-size: 14px; background: #2563eb; color: white; border: none; cursor: pointer; text-decoration: none; display: inline-block; }
+.att-report .button.secondary { background: #475569; }
+.att-report .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.att-report .stat { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 3px 12px rgba(0,0,0,.05); }
+.att-report .stat h3 { margin: 0 0 12px; color: #64748b; font-size: 14px; }
+.att-report .stat p { margin: 0; font-size: 28px; font-weight: bold; }
+.att-report .present { color: #15803d; }
+.att-report .absent { color: #dc2626; }
+.att-report .leave { color: #b45309; }
+.att-report .table-wrap { overflow-x: auto; }
+.att-report table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.att-report th, .att-report td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+.att-report th { background: #f1f5f9; }
+.att-report .status { font-weight: bold; }
+.att-report .empty { text-align: center; padding: 25px; color: #64748b; }
+.att-report .section-heading { margin-top: 0; }
+.att-report .print-button { margin-bottom: 18px; }
+.att-report .search-area { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 18px; }
+.att-report .search-area .field { flex: 1; min-width: 220px; }
+.att-report .search-area input { width: 100%; }
+.att-report .search-info { color: #475569; margin-bottom: 12px; }
+.att-report .hidden-row { display: none; }
+@media print {
+    body * { visibility: hidden; }
+    .att-report, .att-report * { visibility: visible; }
+    .att-report { position: absolute; left: 0; top: 0; width: 100%; padding: 0; }
+    .att-report .filters, .att-report .print-button, .att-report .no-print, .att-report .search-area { display: none !important; }
+}
+</style>
+
+<div class="att-report">
+
+    <h1>Monthly Attendance Report</h1>
+    <p class="subtitle">SchoolDesk — student attendance overview</p>
+
+    <div class="panel">
+        <form method="GET"
+              action="{{ url_for('attendance_report') }}"
+              class="filters">
+
+            <div class="field">
+                <label for="class_name">Select Class</label>
+                <select name="class_name" id="class_name">
+                    <option value="">All Classes</option>
+                    {% for class_row in classes %}
+                    <option value="{{ class_row['class_name'] }}"
+                        {% if selected_class == class_row['class_name'] %}
+                        selected
+                        {% endif %}>
+                        {{ class_row['class_name'] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="month">Select Month</label>
+                <input type="month" id="month" name="month"
+                       value="{{ selected_month }}" required>
+            </div>
+            <div class="field">
+    <label>From (optional)</label>
+    <input type="date" name="from_date" value="{{ request.args.get('from_date', '') }}">
+</div>
+<div class="field">
+    <label>To (optional)</label>
+    <input type="date" name="to_date" value="{{ request.args.get('to_date', '') }}">
+</div>
+            <button type="submit">Generate Report</button>
+
+            <a class="button secondary"
+               href="{{ url_for('attendance_report') }}">Reset</a>
+        </form>
+    </div>
+
+    <button class="print-button" onclick="window.print()">
+        Print Report
+    </button>
+
+    <div class="summary">
+        <div class="stat">
+            <h3>Present Records</h3>
+            <p class="present">{{ total_present }}</p>
+        </div>
+        <div class="stat">
+            <h3>Absent Records</h3>
+            <p class="absent">{{ total_absent }}</p>
+        </div>
+        <div class="stat">
+            <h3>Leave Records</h3>
+            <p class="leave">{{ total_leave }}</p>
+        </div>
+        <div class="stat">
+            <h3>Total Saved Records</h3>
+            <p>{{ total_records }}</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2 class="section-heading">Student-wise Summary</h2>
+
+        <p>
+            <strong>Month:</strong> {{ selected_month }}
+            &nbsp; | &nbsp;
+            <strong>Class:</strong>
+            {{ selected_class if selected_class else 'All Classes' }}
+        </p>
+
+        <div class="search-area no-print">
+            <div class="field">
+                <label for="studentSearch">
+                    Search Student
+                </label>
+                <input
+                    type="search"
+                    id="studentSearch"
+                    placeholder="Enter name, roll number or admission number..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <button type="button" onclick="searchStudent()">
+                Search
+            </button>
+
+            <button type="button" class="button secondary"
+                    onclick="clearStudentSearch()">
+                Clear
+            </button>
+        </div>
+
+        <p class="search-info" id="searchInfo" aria-live="polite">
+            Showing all students in this report.
+        </p>
+
+        <div class="table-wrap">
+            <table id="studentTable">
+                <thead>
+                    <tr>
+                        <th>Admission No.</th>
+                        <th>Roll No.</th>
+                        <th>Student Name</th>
+                        <th>Father Name</th>
+                        <th>Class</th>
+                        <th>Section</th>
+                        <th>Present</th>
+                        <th>Absent</th>
+                        <th>Leave</th>
+                        <th>Recorded Days</th>
+                        <th>Attendance %</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for student in student_summary %}
+                    <tr class="student-row"
+                        data-name="{{ student['full_name']|lower }}"
+                        data-roll="{{ student['roll_no']|lower }}"
+                        data-admission="{{ student['admission_no']|lower }}"
+                        data-father="{{ student['father_name']|lower }}">
+                        <td>{{ student['admission_no'] }}</td>
+                        <td>{{ student['roll_no'] }}</td>
+                        <td>{{ student['full_name'] }}</td>
+                        <td>{{ student['father_name'] }}</td>
+                        <td>{{ student['class_name'] }}</td>
+                        <td>{{ student['section'] or '-' }}</td>
+                        <td class="present">{{ student['present'] }}</td>
+                        <td class="absent">{{ student['absent'] }}</td>
+                        <td class="leave">{{ student['leave_count'] }}</td>
+                        <td>{{ student['total_days'] }}</td>
+                        <td><strong>{{ student['percentage'] }}%</strong></td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="11" class="empty">No students found.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel" id="dailyRecordsPanel">
+        <h2 class="section-heading">Saved Attendance Records</h2>
+
+        <div class="table-wrap">
+            <table id="dailyTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Admission No.</th>
+                        <th>Roll No.</th>
+                        <th>Student Name</th>
+                        <th>Class</th>
+                        <th>Section</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for record in daily_records %}
+                    <tr class="daily-row"
+                        data-name="{{ record['full_name']|lower }}"
+                        data-roll="{{ record['roll_no']|lower }}"
+                        data-admission="{{ record['admission_no']|lower }}"
+                        data-father="">
+                        <td>{{ record['attendance_date'] }}</td>
+                        <td>{{ record['admission_no'] }}</td>
+                        <td>{{ record['roll_no'] }}</td>
+                        <td>{{ record['full_name'] }}</td>
+                        <td>{{ record['class_name'] }}</td>
+                        <td>{{ record['section'] or '-' }}</td>
+                        <td class="status
+                            {% if record['status'] == 'Present' %}present
+                            {% elif record['status'] == 'Absent' %}absent
+                            {% else %}leave{% endif %}">
+                            {{ record['status'] }}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="empty">
+                            No attendance records were saved for this month.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <p class="no-print">
+        <a href="{{ url_for('attendance') }}">← Back to Attendance</a>
+        &nbsp; | &nbsp;
+        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    </p>
+</div>
+
+<script>
+    function searchStudent() {
+        const input = document.getElementById("studentSearch");
+        const query = input.value.trim().toLowerCase();
+
+        const studentRows = document.querySelectorAll(".student-row");
+        const dailyRows = document.querySelectorAll(".daily-row");
+
+        let studentMatches = 0;
+        let dailyMatches = 0;
+
+        studentRows.forEach(function(row) {
+            const name = row.dataset.name || "";
+            const roll = row.dataset.roll || "";
+            const admission = row.dataset.admission || "";
+            const father = row.dataset.father || "";
+
+            const matches = !query ||
+                name.includes(query) ||
+                roll.includes(query) ||
+                admission.includes(query) ||
+                father.includes(query);
+
+            row.classList.toggle("hidden-row", !matches);
+
+            if (matches) {
+                studentMatches++;
+            }
+        });
+
+        dailyRows.forEach(function(row) {
+            const name = row.dataset.name || "";
+            const roll = row.dataset.roll || "";
+            const admission = row.dataset.admission || "";
+
+            const matches = !query ||
+                name.includes(query) ||
+                roll.includes(query) ||
+                admission.includes(query);
+
+            row.classList.toggle("hidden-row", !matches);
+
+            if (matches) {
+                dailyMatches++;
+            }
+        });
+
+        const info = document.getElementById("searchInfo");
+
+        if (!query) {
+            info.textContent = "Showing all students in this report.";
+        } else if (studentMatches === 0) {
+            info.textContent = "No student found. Check the name, roll number or admission number.";
+        } else {
+            info.textContent =
+                "Found " + studentMatches +
+                " student(s). Showing " + dailyMatches +
+                " matching attendance record(s) below.";
+        }
+    }
+
+    function clearStudentSearch() {
+        document.getElementById("studentSearch").value = "";
+        searchStudent();
+    }
+
+    document.getElementById("studentSearch").addEventListener(
+        "keydown",
+        function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                searchStudent();
+            }
+        }
+    );
+</script>
+
+{% endblock %}

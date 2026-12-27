@@ -1,0 +1,493 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Result Card | SchoolDesk{% endblock %}
+
+{% block content %}
+
+<div class="result-page">
+
+    <!-- ACTION HEADER -->
+    <div class="result-page-header no-print">
+
+        <div class="result-page-heading">
+
+            <div class="result-page-icon">
+                <i class="bi bi-award"></i>
+            </div>
+
+            <div>
+                <p class="result-page-eyebrow">ACADEMIC MANAGEMENT</p>
+                <h1>Student Result Card</h1>
+                <p class="result-page-subtitle">
+                    Student examination performance and academic record.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="result-page-actions">
+
+            <button
+                type="button"
+                class="result-print-btn"
+                onclick="window.print()"
+            >
+                <i class="bi bi-printer"></i>
+                Print Result Card
+            </button>
+
+            <a
+                href="{{ url_for('results', exam_id=exam.id) }}"
+                class="result-back-btn"
+            >
+                <i class="bi bi-arrow-left"></i>
+                Back to Results
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- RESULT CARD -->
+    <div class="result-card">
+
+
+        <!-- REPORT HEADER -->
+        <div class="result-card-header">
+
+            <div class="result-school-brand">
+
+                <div class="result-school-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+
+                <div>
+                    <h2>SCHOOLDESK</h2>
+                    <span>STUDENT ACADEMIC RECORD</span>
+                </div>
+
+            </div>
+
+
+            <div class="result-document-label">
+                <span>OFFICIAL DOCUMENT</span>
+                <h1>RESULT CARD</h1>
+            </div>
+
+
+            <div class="result-exam-heading">
+
+                <h3>{{ exam.exam_name }}</h3>
+
+                <p>
+                    Academic Session: {{ exam.session }}
+                </p>
+
+                <div class="result-header-details">
+                    <span>
+                        <i class="bi bi-mortarboard"></i>
+                        Class: {{ exam.class_name }}
+                    </span>
+
+                    <span>
+                        <i class="bi bi-calendar-event"></i>
+                        Exam Date: {{ exam.exam_date }}
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="result-card-body">
+
+
+            <!-- STUDENT INFORMATION -->
+            <div class="result-section-heading">
+
+                <div class="result-section-icon">
+                    <i class="bi bi-person-vcard"></i>
+                </div>
+
+                <h4>Student Information</h4>
+
+            </div>
+
+
+            <div class="result-student-info">
+
+                <div class="result-info-item">
+                    <span>Student Name</span>
+                    <strong>{{ result.student_name }}</strong>
+                </div>
+
+                <div class="result-info-item">
+                    <span>Student ID</span>
+                    <strong>{{ result.student_id }}</strong>
+                </div>
+
+                <div class="result-info-item">
+                    <span>Class</span>
+                    <strong>{{ exam.class_name }}</strong>
+                </div>
+
+                <div class="result-info-item">
+                    <span>Examination Date</span>
+                    <strong>{{ exam.exam_date }}</strong>
+                </div>
+
+            </div>
+
+
+            <!-- SUBJECT MARKS -->
+            <div class="result-section-heading result-subject-heading">
+
+                <div class="result-section-icon">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+
+                <h4>Subject-wise Marks</h4>
+
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table result-subject-table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>SR.</th>
+                            <th>SUBJECT</th>
+                            <th>TOTAL MARKS</th>
+                            <th>OBTAINED MARKS</th>
+                            <th>PASS MARKS</th>
+                            <th>PERCENTAGE</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for subject in result.subjects %}
+
+                        <tr>
+
+                            <td>
+                                <span class="result-subject-number">
+                                    {{ loop.index }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong class="result-subject-name">
+                                    {{ subject.subject_name }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ "%.2f"|format(subject.total_marks) }}
+                            </td>
+
+                            <td>
+                                <strong class="result-obtained-mark">
+
+                                    {% if subject.obtained_marks is not none %}
+                                        {{ "%.2f"|format(subject.obtained_marks) }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ "%.2f"|format(subject.pass_marks) }}
+                            </td>
+
+                            <td>
+
+                                {% if subject.obtained_marks is not none %}
+                                    {{ "%.2f"|format(subject.percentage) }}%
+                                {% else %}
+                                    —
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if subject.obtained_marks is none %}
+
+                                    <span class="result-subject-incomplete">
+                                        Incomplete
+                                    </span>
+
+                                {% elif subject.status == "Pass" %}
+
+                                    <span class="result-subject-pass">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Pass
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="result-subject-fail">
+                                        <i class="bi bi-x-circle-fill"></i>
+                                        Fail
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" class="text-center py-4">
+                                No subjects found for this exam.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+
+                    <tfoot>
+
+                        <tr>
+
+                            <th colspan="2">GRAND TOTAL</th>
+
+                            <th>
+                                {{ "%.2f"|format(result.total_marks) }}
+                            </th>
+
+                            <th>
+                                {% if result.completed %}
+                                    {{ "%.2f"|format(result.obtained_marks) }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </th>
+
+                            <th colspan="3"></th>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+
+            <!-- INCOMPLETE WARNING -->
+            {% if not result.completed %}
+
+            <div class="result-incomplete-warning">
+
+                <div class="result-warning-icon">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+
+                <div>
+                    <strong>Result Incomplete</strong>
+
+                    <p>
+                        Some subject marks have not been entered yet.
+                        Percentage, grade and final result will be available
+                        after all subject marks are entered.
+                    </p>
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- PERFORMANCE SUMMARY -->
+            <div class="result-section-heading result-summary-heading">
+
+                <div class="result-section-icon">
+                    <i class="bi bi-bar-chart-line"></i>
+                </div>
+
+                <h4>Performance Summary</h4>
+
+            </div>
+
+
+            <div class="result-summary-grid">
+
+
+                <div class="result-summary-box result-total-box">
+
+                    <div class="result-summary-icon">
+                        <i class="bi bi-journal-check"></i>
+                    </div>
+
+                    <span>Total Marks</span>
+
+                    <h3>
+                        {{ "%.2f"|format(result.total_marks) }}
+                    </h3>
+
+                </div>
+
+
+                <div class="result-summary-box result-obtained-box">
+
+                    <div class="result-summary-icon">
+                        <i class="bi bi-trophy"></i>
+                    </div>
+
+                    <span>Obtained Marks</span>
+
+                    <h3>
+                        {% if result.completed %}
+                            {{ "%.2f"|format(result.obtained_marks) }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </h3>
+
+                </div>
+
+
+                <div class="result-summary-box result-percentage-box">
+
+                    <div class="result-summary-icon">
+                        <i class="bi bi-percent"></i>
+                    </div>
+
+                    <span>Percentage</span>
+
+                    <h3>
+                        {% if result.completed %}
+                            {{ "%.2f"|format(result.percentage) }}%
+                        {% else %}
+                            —
+                        {% endif %}
+                    </h3>
+
+                </div>
+
+
+                <div class="result-summary-box result-grade-box">
+
+                    <div class="result-summary-icon">
+                        <i class="bi bi-award"></i>
+                    </div>
+
+                    <span>Grade</span>
+
+                    <h3>
+                        {% if result.completed %}
+                            {{ result.grade }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </h3>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- FINAL RESULT -->
+            <div class="result-final-section">
+
+                <div>
+                    <span class="result-final-label">FINAL EXAMINATION RESULT</span>
+                    <h3>Overall Performance</h3>
+                </div>
+
+
+                <div>
+
+                    {% if result.status == "Pass" %}
+
+                        <span class="result-final-pass">
+                            <i class="bi bi-check-circle-fill"></i>
+                            PASS
+                        </span>
+
+                    {% elif result.status == "Fail" %}
+
+                        <span class="result-final-fail">
+                            <i class="bi bi-x-circle-fill"></i>
+                            FAIL
+                        </span>
+
+                    {% else %}
+
+                        <span class="result-final-incomplete">
+                            <i class="bi bi-clock-fill"></i>
+                            INCOMPLETE
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- SIGNATURES -->
+            <div class="result-signatures">
+
+                <div class="result-signature-item">
+
+                    <div class="result-signature-line"></div>
+
+                    <strong>Class Teacher</strong>
+                    <span>Signature</span>
+
+                </div>
+
+
+                <div class="result-signature-item">
+
+                    <div class="result-signature-line"></div>
+
+                    <strong>Principal</strong>
+                    <span>Signature</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- FOOTER -->
+            <div class="result-card-footer">
+
+                <span>
+                    <i class="bi bi-shield-check"></i>
+                    Official Student Academic Record
+                </span>
+
+                <span>
+                    SchoolDesk Management System
+                </span>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

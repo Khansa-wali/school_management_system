@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+@media print {
+    body * { visibility: hidden; }
+    #report, #report * { visibility: visible; }
+    #report { position: absolute; left: 0; top: 0; width: 100%; }
+}
+</style>
+
+<div class="container-fluid mt-4 mb-5">
+    <a href="{{ url_for('students') }}" class="btn btn-secondary mb-3">Back to Students</a>
+    <form method="GET" class="row g-2 mb-3">
+        <div class="col-md-4">
+            <input name="q" class="form-control" placeholder="Search" value="{{ search }}">
+        </div>
+        <div class="col-md-3">
+            <select name="class_name" class="form-select">
+                <option value="">All Classes</option>
+                {% for row in classes %}
+                <option value="{{ row.class_name }}" {% if selected_class == row.class_name %}selected{% endif %}>{{ row.class_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="">All Status</option>
+                <option {% if selected_status == "Active" %}selected{% endif %}>Active</option>
+                <option {% if selected_status == "Inactive" %}selected{% endif %}>Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary">Filter</button>
+            <button type="button" class="btn btn-secondary" onclick="window.print()">Print</button>
+        </div>
+    </form>
+
+    <div id="report" class="table-responsive">
+        <h4>Student Report (Total: {{ total_students }})</h4>
+        <table class="table table-bordered table-sm">
+            <tr><th>Adm No</th><th>Roll</th><th>Name</th><th>Father</th><th>Class</th><th>Phone</th><th>Status</th></tr>
+            {% for s in students %}
+            <tr>
+                <td>{{ s.admission_no }}</td><td>{{ s.roll_no }}</td><td>{{ s.full_name }}</td>
+                <td>{{ s.father_name }}</td><td>{{ s.class_name }} {{ s.section or "" }}</td>
+                <td>{{ s.phone or "-" }}</td><td>{{ s.status }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <a href="{{ url_for('other_fees') }}" class="btn btn-secondary mb-3">Back to Other Fees</a>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h4>{{ fee_record.full_name }} ({{ fee_record.admission_no }})</h4>
+            <p>Class {{ fee_record.class_name }} | {{ fee_record.fee_type }} - {{ fee_record.fee_label }}</p>
+            <p>
+                Total: Rs. {{ "%.2f"|format(fee_record.amount_due) }} |
+                Paid: Rs. {{ "%.2f"|format(total_paid) }} |
+                Balance: Rs. {{ "%.2f"|format(balance) }}
+            </p>
+
+            <div class="table-responsive">
+                <table class="table">
+                    <tr><th>Receipt</th><th>Date</th><th>Amount</th><th>Notes</th><th></th></tr>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>{{ payment.receipt_no }}</td>
+                        <td>{{ payment.payment_date }}</td>
+                        <td>Rs. {{ "%.2f"|format(payment.amount_paid) }}</td>
+                        <td>{{ payment.notes or "-" }}</td>
+                        <td><a href="{{ url_for('other_fee_receipt', payment_id=payment.id) }}"
+                               class="btn btn-sm btn-outline-primary">View Receipt</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5">No payments recorded yet.</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

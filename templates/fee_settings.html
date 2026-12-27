@@ -1,0 +1,395 @@
+
+{% extends "base.html" %}
+
+{% block title %}Fee Settings | SchoolDesk{% endblock %}
+
+{% block content %}
+
+<div class="fee-settings-page">
+
+    <!-- PAGE HEADER -->
+    <div class="fee-settings-page-header">
+
+        <div class="fee-settings-heading">
+
+            <div class="fee-settings-header-icon">
+                <i class="bi bi-sliders"></i>
+            </div>
+
+            <div>
+                <p class="fee-settings-eyebrow">FINANCE MANAGEMENT</p>
+                <h1>Fee Settings</h1>
+                <p class="fee-settings-subtitle">
+                    Configure independent fee structures for each class.
+                </p>
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('fees') }}" class="fee-settings-back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Monthly Fees
+        </a>
+
+    </div>
+
+
+    <!-- FEE SETTINGS FORM -->
+    <div class="fee-settings-form-card">
+
+        <div class="fee-settings-card-header">
+
+            <div class="fee-settings-card-heading">
+                <div class="fee-settings-card-icon">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+
+                <div>
+                    <h2>Configure Class Fees</h2>
+                    <p>Set the fee amounts applicable to each class.</p>
+                </div>
+            </div>
+
+            <span class="fee-settings-required-note">
+                * Required fields
+            </span>
+
+        </div>
+
+
+        <div class="fee-settings-form-body">
+
+            <form method="POST" action="{{ url_for('fee_settings') }}">
+
+                <!-- CLASS AND MONTHLY FEE -->
+                <div class="fee-settings-section">
+
+                    <h3 class="fee-settings-section-title">
+                        <i class="bi bi-building"></i>
+                        Class Information
+                    </h3>
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+
+                            <label for="class_name" class="fee-settings-label">
+                                Class Name <span>*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control fee-settings-input"
+                                id="class_name"
+                                name="class_name"
+                                list="class_options"
+                                placeholder="e.g. Class 1"
+                                required
+                            >
+
+                            <datalist id="class_options">
+                                {% for class_item in classes %}
+                                <option value="{{ class_item.class_name }}">
+                                {% endfor %}
+                            </datalist>
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label for="monthly_amount" class="fee-settings-label">
+                                Monthly Fee (Rs.) <span>*</span>
+                            </label>
+
+                            <div class="fee-settings-input-group">
+                                <span>Rs.</span>
+                                <input
+                                    type="number"
+                                    class="form-control fee-settings-input"
+                                    id="monthly_amount"
+                                    name="monthly_amount"
+                                    min="0.01"
+                                    step="0.01"
+                                    placeholder="e.g. 4000"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- OTHER FEES -->
+                <div class="fee-settings-section">
+
+                    <h3 class="fee-settings-section-title">
+                        <i class="bi bi-cash-stack"></i>
+                        Additional Fee Structure
+                    </h3>
+
+                    <div class="row g-4">
+
+                        <div class="col-md-4">
+
+                            <div class="fee-settings-field-card annual-field">
+
+                                <div class="fee-settings-field-icon">
+                                    <i class="bi bi-calendar-check"></i>
+                                </div>
+
+                                <label for="annual_amount" class="fee-settings-label">
+                                    Annual Fee (Rs.) <span>*</span>
+                                </label>
+
+                                <input
+                                    type="number"
+                                    class="form-control fee-settings-input"
+                                    id="annual_amount"
+                                    name="annual_amount"
+                                    min="0"
+                                    step="0.01"
+                                    placeholder="e.g. 15000"
+                                    value="0"
+                                    required
+                                >
+
+                                <small>Independent of monthly fee.</small>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <div class="fee-settings-field-card admission-field">
+
+                                <div class="fee-settings-field-icon">
+                                    <i class="bi bi-person-plus"></i>
+                                </div>
+
+                                <label for="admission_amount" class="fee-settings-label">
+                                    Admission Fee (Rs.) <span>*</span>
+                                </label>
+
+                                <input
+                                    type="number"
+                                    class="form-control fee-settings-input"
+                                    id="admission_amount"
+                                    name="admission_amount"
+                                    min="0"
+                                    step="0.01"
+                                    placeholder="e.g. 5000"
+                                    value="0"
+                                    required
+                                >
+
+                                <small>Charged separately at admission.</small>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <div class="fee-settings-field-card paper-field">
+
+                                <div class="fee-settings-field-icon">
+                                    <i class="bi bi-file-earmark-text"></i>
+                                </div>
+
+                                <label for="paper_amount" class="fee-settings-label">
+                                    Fee Per Paper/Exam (Rs.) <span>*</span>
+                                </label>
+
+                                <input
+                                    type="number"
+                                    class="form-control fee-settings-input"
+                                    id="paper_amount"
+                                    name="paper_amount"
+                                    min="0"
+                                    step="0.01"
+                                    placeholder="e.g. 500"
+                                    value="0"
+                                    required
+                                >
+
+                                <small>Applicable to each paper or exam.</small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- INFORMATION NOTE -->
+                <div class="fee-settings-info">
+
+                    <div class="fee-settings-info-icon">
+                        <i class="bi bi-info-circle"></i>
+                    </div>
+
+                    <div>
+                        <strong>Important Information</strong>
+
+                        <p>
+                            Monthly and annual fees can have different amounts.
+                            Admission fee is recorded separately, and each paper
+                            or exam can have its own fee record.
+                            Enter 0 for a fee type that does not apply.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <!-- SAVE BUTTON -->
+                <div class="fee-settings-form-actions">
+
+                    <button type="submit" class="fee-settings-save-btn">
+                        <i class="bi bi-check-circle"></i>
+                        Save Class Fee Settings
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- SAVED FEE SETTINGS -->
+    <div class="fee-settings-records-card">
+
+        <div class="fee-settings-card-header">
+
+            <div class="fee-settings-card-heading">
+
+                <div class="fee-settings-card-icon records-icon">
+                    <i class="bi bi-table"></i>
+                </div>
+
+                <div>
+                    <h2>Saved Class Fee Settings</h2>
+                    <p>Overview of the configured fees for each class.</p>
+                </div>
+
+            </div>
+
+            <span class="fee-settings-records-badge">
+                <i class="bi bi-list-check"></i>
+                Fee Records
+            </span>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table fee-settings-modern-table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>CLASS</th>
+                        <th>MONTHLY FEE</th>
+                        <th>ANNUAL FEE</th>
+                        <th>ADMISSION FEE</th>
+                        <th>PER PAPER FEE</th>
+                        <th>LAST UPDATED</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in fee_settings %}
+
+                    <tr>
+
+                        <td>
+                            <div class="fee-settings-class-cell">
+                                <div class="fee-settings-class-icon">
+                                    <i class="bi bi-mortarboard"></i>
+                                </div>
+
+                                <strong>{{ item.class_name }}</strong>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="fee-settings-amount monthly-amount">
+                                Rs. {{ "%.2f"|format(item.monthly_amount) }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="fee-settings-amount annual-amount">
+                                Rs. {{ "%.2f"|format(item.annual_amount) }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="fee-settings-amount admission-amount">
+                                Rs. {{ "%.2f"|format(item.admission_amount) }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="fee-settings-amount paper-amount">
+                                Rs. {{ "%.2f"|format(item.paper_amount) }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="fee-settings-updated">
+                                <i class="bi bi-clock-history"></i>
+                                {{ item.updated_at }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6">
+
+                            <div class="fee-settings-empty">
+
+                                <div class="fee-settings-empty-icon">
+                                    <i class="bi bi-wallet"></i>
+                                </div>
+
+                                <h3>No Fee Settings Found</h3>
+
+                                <p>
+                                    Use the form above to configure your first class fee structure.
+                                </p>
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

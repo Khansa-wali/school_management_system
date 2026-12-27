@@ -1,0 +1,27 @@
+
+{
+    "id": "/",
+    "name": "SchoolDesk - School Management System",
+    "short_name": "SchoolDesk",
+    "description": "School Management System",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#f4f7fc",
+    "theme_color": "#102d52",
+    "icons": [
+        {
+            "src": "/static/icons/schooldesk-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/static/icons/schooldesk-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}

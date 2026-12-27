@@ -1,0 +1,301 @@
+
+{% extends "base.html" %}
+
+{% block title %}Teacher Attendance History | SchoolDesk{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4 teacher-history-page">
+
+    <!-- PAGE HEADER -->
+    <div class="teacher-history-header mb-4">
+
+        <div class="teacher-history-header-icon">
+            <i class="bi bi-clock-history"></i>
+        </div>
+
+        <div>
+            <h2>Teacher Attendance History</h2>
+            <p>View, search and manage teacher attendance records</p>
+        </div>
+
+    </div>
+
+    <!-- SUMMARY CALCULATIONS -->
+    {% set summary = namespace(present=0, absent=0, leave=0, total=0) %}
+
+    {% for record in records %}
+        {% set summary.total = summary.total + 1 %}
+
+        {% if record.attendance_status == 'Present' %}
+            {% set summary.present = summary.present + 1 %}
+        {% elif record.attendance_status == 'Absent' %}
+            {% set summary.absent = summary.absent + 1 %}
+        {% elif record.attendance_status == 'Leave' %}
+            {% set summary.leave = summary.leave + 1 %}
+        {% endif %}
+    {% endfor %}
+
+    <!-- SUMMARY CARDS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="teacher-history-summary-card total">
+                <div class="teacher-history-summary-icon">
+                    <i class="bi bi-clipboard-data"></i>
+                </div>
+                <div>
+                    <span>Total Records</span>
+                    <h3>{{ summary.total }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="teacher-history-summary-card present">
+                <div class="teacher-history-summary-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div>
+                    <span>Present</span>
+                    <h3>{{ summary.present }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="teacher-history-summary-card absent">
+                <div class="teacher-history-summary-icon">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+                <div>
+                    <span>Absent</span>
+                    <h3>{{ summary.absent }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="teacher-history-summary-card leave">
+                <div class="teacher-history-summary-icon">
+                    <i class="bi bi-calendar-minus"></i>
+                </div>
+                <div>
+                    <span>Leave</span>
+                    <h3>{{ summary.leave }}</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+    <div class="teacher-history-card mb-4">
+
+        <div class="teacher-history-card-heading">
+            <i class="bi bi-funnel"></i>
+            <div>
+                <h5>Search Attendance Records</h5>
+                <p>Find records by teacher name, ID, subject or date</p>
+            </div>
+        </div>
+
+        <form method="GET"
+              action="{{ url_for('teacher_attendance_history') }}"
+              class="teacher-history-filter-form">
+
+            <div class="teacher-history-filter-field">
+                <label for="teacher_search">Teacher Search</label>
+                <input
+                    type="text"
+                    id="teacher_search"
+                    name="q"
+                    value="{{ search_term }}"
+                    placeholder="Enter teacher name, ID or subject..."
+                >
+            </div>
+
+            <div class="teacher-history-filter-field">
+                <label for="history_date">Attendance Date</label>
+                <input
+                    type="date"
+                    id="history_date"
+                    name="attendance_date"
+                    value="{{ selected_date }}"
+                >
+            </div>
+
+            <div class="teacher-history-filter-actions">
+
+                <button type="submit" class="teacher-history-search-btn">
+                    <i class="bi bi-search"></i>
+                    Search
+                </button>
+
+                <a href="{{ url_for('teacher_attendance_history') }}"
+                   class="teacher-history-reset-btn">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Reset
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- ATTENDANCE TABLE -->
+    <div class="teacher-history-card">
+
+        <div class="teacher-history-card-heading">
+            <i class="bi bi-table"></i>
+            <div>
+                <h5>Attendance Records</h5>
+                <p>
+                    Showing {{ summary.total }} attendance record(s)
+                </p>
+            </div>
+        </div>
+
+        <div class="table-responsive teacher-history-table-wrapper">
+
+            <table class="table teacher-history-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Teacher ID</th>
+                        <th>Teacher Name</th>
+                        <th>Subject</th>
+                        <th>Phone</th>
+                        <th>Attendance Date</th>
+                        <th>Status</th>
+                        <th>Teacher Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+
+                    <tr>
+
+                        <td>{{ loop.index }}</td>
+
+                        <td>
+                            <span class="teacher-history-id">
+                                {{ record.teacher_id }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="teacher-history-name">
+                                <div class="teacher-history-name-icon">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                                <strong>{{ record.full_name }}</strong>
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ record.subject or '—' }}
+                        </td>
+
+                        <td>
+                            {{ record.phone or '—' }}
+                        </td>
+
+                        <td>
+                            <span class="teacher-history-date">
+                                <i class="bi bi-calendar3"></i>
+                                {{ record.attendance_date }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if record.attendance_status == 'Present' %}
+                                <span class="teacher-history-status present">
+                                    <i class="bi bi-check-circle"></i>
+                                    Present
+                                </span>
+
+                            {% elif record.attendance_status == 'Absent' %}
+                                <span class="teacher-history-status absent">
+                                    <i class="bi bi-x-circle"></i>
+                                    Absent
+                                </span>
+
+                            {% else %}
+                                <span class="teacher-history-status leave">
+                                    <i class="bi bi-calendar-minus"></i>
+                                    Leave
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if record.teacher_status == 'Active' %}
+                                <span class="teacher-history-teacher-active">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="teacher-history-teacher-inactive">
+                                    Inactive
+                                </span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8">
+                            <div class="teacher-history-empty">
+
+                                <div class="teacher-history-empty-icon">
+                                    <i class="bi bi-clipboard-x"></i>
+                                </div>
+
+                                <h5>No Attendance Records Found</h5>
+
+                                <p>
+                                    No teacher attendance records match your search.
+                                    Try another name or date.
+                                </p>
+
+                                <a href="{{ url_for('teacher_attendance_history') }}">
+                                    View All Records
+                                </a>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="teacher-history-footer">
+
+            <span>
+                Total Records: <strong>{{ summary.total }}</strong>
+            </span>
+
+            <a href="{{ url_for('teachers') }}"
+               class="teacher-history-back-btn">
+                <i class="bi bi-arrow-left"></i>
+                Back to Teachers
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

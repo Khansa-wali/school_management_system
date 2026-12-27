@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+@media print {
+    body * { visibility: hidden; }
+    #receipt, #receipt * { visibility: visible; }
+    #receipt { position: absolute; left: 0; top: 0; width: 100%; }
+}
+</style>
+
+<div class="container mt-4 mb-5" style="max-width: 750px;">
+    <div class="d-flex justify-content-between mb-3">
+        <a href="{{ url_for('other_fees') }}" class="btn btn-secondary">Back to Other Fees</a>
+        <button class="btn btn-primary" onclick="window.print()">Print Receipt</button>
+    </div>
+
+    <div class="card shadow-sm" id="receipt">
+        <div class="card-body p-4">
+            <h3 class="text-center">{{ payment.fee_type }} Fee Receipt</h3>
+            <hr>
+            <table class="table table-sm">
+                <tr><th>Receipt No</th><td>{{ payment.receipt_no }}</td></tr>
+                <tr><th>Payment Date</th><td>{{ payment.payment_date }}</td></tr>
+                <tr><th>Student Name</th><td>{{ payment.full_name }}</td></tr>
+                <tr><th>Father Name</th><td>{{ payment.father_name }}</td></tr>
+                <tr><th>Admission No</th><td>{{ payment.admission_no }}</td></tr>
+                <tr><th>Class / Section</th><td>{{ payment.class_name }} {{ payment.section or "" }}</td></tr>
+                <tr><th>Fee</th><td>{{ payment.fee_type }} - {{ payment.fee_label }}</td></tr>
+            </table>
+            <table class="table table-bordered">
+                <tr><th>Total Fee</th><td>Rs. {{ "%.2f"|format(payment.amount_due) }}</td></tr>
+                <tr><th>Paid (this receipt)</th><td>Rs. {{ "%.2f"|format(payment.amount_paid) }}</td></tr>
+                <tr><th>Total Paid</th><td>Rs. {{ "%.2f"|format(payment.total_paid) }}</td></tr>
+                <tr><th>Remaining Balance</th><td>Rs. {{ "%.2f"|format(payment.balance) }}</td></tr>
+            </table>
+            <div class="text-end mt-5">____________________<br>Signature</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

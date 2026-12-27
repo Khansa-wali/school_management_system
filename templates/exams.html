@@ -1,0 +1,438 @@
+
+{% extends "base.html" %}
+
+{% block title %}Examination Management | SchoolDesk{% endblock %}
+
+{% block content %}
+
+<div class="exams-page">
+
+    <!-- PAGE HEADER -->
+    <div class="exams-page-header">
+
+        <div class="exams-page-heading">
+
+            <div class="exams-header-icon">
+                <i class="bi bi-journal-bookmark"></i>
+            </div>
+
+            <div>
+                <p class="exams-eyebrow">ACADEMIC MANAGEMENT</p>
+                <h1>Examination Management</h1>
+                <p class="exams-subtitle">
+                    Organize examinations, manage subjects and track student marks.
+                </p>
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('results') }}" class="exams-results-btn">
+            <i class="bi bi-bar-chart-line"></i>
+            View All Results
+        </a>
+
+    </div>
+
+
+    <!-- ADD NEW EXAM -->
+    <div class="exams-form-card">
+
+        <div class="exams-card-header">
+
+            <div class="exams-card-heading">
+
+                <div class="exams-card-icon">
+                    <i class="bi bi-calendar-plus"></i>
+                </div>
+
+                <div>
+                    <h2>Add New Exam</h2>
+                    <p>Create a new examination for your class.</p>
+                </div>
+
+            </div>
+
+            <span class="exams-header-badge">
+                <i class="bi bi-plus-circle"></i>
+                New Examination
+            </span>
+
+        </div>
+
+
+        <div class="exams-form-body">
+
+            <form method="POST" action="{{ url_for('exams') }}">
+
+                <div class="row g-4">
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="exams-form-label">
+                            Exam Name <span>*</span>
+                        </label>
+
+                        <div class="exams-input-wrap">
+                            <i class="bi bi-pencil-square"></i>
+
+                            <input
+                                type="text"
+                                name="exam_name"
+                                class="form-control exams-form-control"
+                                placeholder="e.g. Mid Term"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="exams-form-label">
+                            Class <span>*</span>
+                        </label>
+
+                        <div class="exams-input-wrap">
+                            <i class="bi bi-mortarboard"></i>
+
+                            <input
+                                type="text"
+                                name="class_name"
+                                class="form-control exams-form-control"
+                                placeholder="e.g. Class 9"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="exams-form-label">
+                            Academic Session <span>*</span>
+                        </label>
+
+                        <div class="exams-input-wrap">
+                            <i class="bi bi-calendar-range"></i>
+
+                            <input
+                                type="text"
+                                name="session"
+                                class="form-control exams-form-control"
+                                placeholder="e.g. 2026-2027"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="exams-form-label">
+                            Exam Date <span>*</span>
+                        </label>
+
+                        <div class="exams-input-wrap">
+                            <i class="bi bi-calendar-event"></i>
+
+                            <input
+                                type="date"
+                                name="exam_date"
+                                class="form-control exams-form-control"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="exams-form-footer">
+
+                    <div class="exams-form-note">
+                        <i class="bi bi-info-circle"></i>
+                        All fields are required to create an examination.
+                    </div>
+
+                    <button type="submit" class="exams-add-btn">
+                        <i class="bi bi-plus-lg"></i>
+                        Add Exam
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- EXAMS LIST -->
+    <div class="exams-records-card">
+
+        <div class="exams-card-header">
+
+            <div class="exams-card-heading">
+
+                <div class="exams-card-icon records-icon">
+                    <i class="bi bi-list-check"></i>
+                </div>
+
+                <div>
+                    <h2>Exams List & Progress</h2>
+                    <p>Monitor examination setup and marks entry progress.</p>
+                </div>
+
+            </div>
+
+            <span class="exams-list-badge">
+                <i class="bi bi-journal-text"></i>
+                Examination Records
+            </span>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table exams-modern-table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>EXAM DETAILS</th>
+                        <th>STUDENTS</th>
+                        <th>SUBJECTS</th>
+                        <th>MARKS PROGRESS</th>
+                        <th>SUBJECTS & MARKS</th>
+                        <th>RESULTS</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for exam in exams %}
+
+                    <tr>
+
+                        <!-- EXAM ID -->
+                        <td>
+                            <span class="exams-id-badge">
+                                #{{ exam.id }}
+                            </span>
+                        </td>
+
+
+                        <!-- EXAM DETAILS -->
+                        <td>
+
+                            <div class="exams-detail-cell">
+
+                                <strong>{{ exam.exam_name }}</strong>
+
+                                <span>
+                                    <i class="bi bi-mortarboard"></i>
+                                    {{ exam.class_name }}
+                                </span>
+
+                                <span>
+                                    <i class="bi bi-calendar-range"></i>
+                                    {{ exam.session }}
+                                </span>
+
+                                <span>
+                                    <i class="bi bi-calendar-event"></i>
+                                    {{ exam.exam_date }}
+                                </span>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- STUDENT COUNTS -->
+                        <td>
+
+                            <div class="exams-student-count">
+                                <strong>{{ exam.student_count }}</strong>
+                                <span>Students</span>
+                            </div>
+
+                            <div class="exams-student-progress-details">
+
+                                <span class="exams-completed">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Completed: {{ exam.completed_students }}
+                                </span>
+
+                                <span class="exams-pending">
+                                    <i class="bi bi-clock-fill"></i>
+                                    Pending: {{ exam.pending_students }}
+                                </span>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- SUBJECT COUNT -->
+                        <td>
+
+                            <span class="exams-subject-badge">
+                                <i class="bi bi-book"></i>
+                                {{ exam.subject_count }} Subjects
+                            </span>
+
+                        </td>
+
+
+                        <!-- MARKS PROGRESS -->
+                        <td class="exams-progress-cell">
+
+                            <div class="exams-progress-heading">
+                                <span>Completion</span>
+
+                                <strong>
+                                    {{ exam.progress_percentage }}%
+                                </strong>
+                            </div>
+
+
+                           
+<div
+    class="progress exams-progress-bar"
+    role="progressbar"
+    aria-label="Exam marks completion"
+    aria-valuenow="{{ exam.progress_percentage }}"
+    aria-valuemin="0"
+    aria-valuemax="100"
+>
+    <div
+        class="progress-bar
+        {% if exam.progress_percentage == 100 %}
+            bg-success
+        {% elif exam.progress_percentage > 0 %}
+            bg-primary
+        {% else %}
+            bg-secondary
+        {% endif %}"
+        data-progress="{{ exam.progress_percentage | int }}"
+    ></div>
+</div>
+
+
+                            </div>
+
+                            {% if exam.subject_count == 0 %}
+
+                                <small class="exams-progress-message">
+                                    Add subjects first
+                                </small>
+
+                            {% elif exam.student_count == 0 %}
+
+                                <small class="exams-progress-message">
+                                    No students in this class
+                                </small>
+
+                            {% elif exam.progress_percentage == 100 %}
+
+                                <small class="exams-progress-complete">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    All students completed
+                                </small>
+
+                            {% else %}
+
+                                <small class="exams-progress-message">
+                                    Marks entry in progress
+                                </small>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- SUBJECTS AND MARKS ACTIONS -->
+                        <td>
+
+                            <div class="exams-action-buttons">
+
+                                <a
+                                    href="{{ url_for('exam_subjects', exam_id=exam.id) }}"
+                                    class="exams-subject-btn"
+                                >
+                                    <i class="bi bi-book-half"></i>
+                                    Manage Subjects
+                                </a>
+
+                                <a
+                                    href="{{ url_for('exam_marks', exam_id=exam.id) }}"
+                                    class="exams-marks-btn"
+                                >
+                                    <i class="bi bi-pencil-square"></i>
+                                    Enter Student Marks
+                                </a>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- RESULTS -->
+                        <td>
+
+                            <a
+                                href="{{ url_for('results', exam_id=exam.id) }}"
+                                class="exams-view-results-btn"
+                            >
+                                <i class="bi bi-eye"></i>
+                                View Results
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7">
+
+                            <div class="exams-empty-state">
+
+                                <div class="exams-empty-icon">
+                                    <i class="bi bi-journal-x"></i>
+                                </div>
+
+                                <h3>No Examinations Found</h3>
+
+                                <p>
+                                    Create your first examination using the form above.
+                                </p>
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

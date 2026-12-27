@@ -1,0 +1,382 @@
+
+{% extends "base.html" %}
+
+{% block title %}Attendance Management | SchoolDesk{% endblock %}
+
+{% block content %}
+
+<div class="attendance-page-container">
+
+    <!-- PAGE HEADER -->
+    <div class="attendance-page-header mb-4">
+
+        <div class="attendance-header-icon">
+            <i class="bi bi-calendar2-check-fill"></i>
+        </div>
+
+        <div>
+            <h1>Attendance Management</h1>
+            <p>Mark, manage and monitor daily student attendance.</p>
+        </div>
+
+    </div>
+
+
+    <!-- SUCCESS AND ERROR MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+
+                <div class="alert
+                    {% if category == 'success' %}alert-success
+                    {% else %}alert-danger{% endif %}
+                    alert-dismissible fade show attendance-alert"
+                    role="alert">
+
+                    <i class="bi {% if category == 'success' %}bi-check-circle-fill{% else %}bi-exclamation-triangle-fill{% endif %} me-2"></i>
+
+                    {{ message }}
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- CLASS AND DATE SELECTION -->
+    <div class="attendance-selection-card mb-4">
+
+        <div class="attendance-card-heading">
+            <div class="attendance-heading-icon">
+                <i class="bi bi-sliders"></i>
+            </div>
+
+            <div>
+                <h2>Attendance Setup</h2>
+                <p>Select a class and date to manage attendance.</p>
+            </div>
+        </div>
+
+        <form method="GET" action="{{ url_for('attendance') }}">
+
+            <div class="row g-4 align-items-end">
+
+                <div class="col-md-5">
+
+                    <label for="class_name" class="form-label">
+                        Select Class <span>*</span>
+                    </label>
+
+                    <select id="class_name"
+                            name="class_name"
+                            class="form-select"
+                            required>
+
+                        <option value="">Choose a class</option>
+
+                        {% for class_row in classes %}
+
+                            <option value="{{ class_row['class_name'] }}"
+                                {% if selected_class == class_row['class_name'] %}
+                                    selected
+                                {% endif %}>
+
+                                {{ class_row['class_name'] }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <label for="attendance_date" class="form-label">
+                        Attendance Date <span>*</span>
+                    </label>
+
+                    <input type="date"
+                           id="attendance_date"
+                           name="attendance_date"
+                           class="form-control"
+                           value="{{ selected_date }}"
+                           required>
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <button type="submit"
+                            class="attendance-load-btn">
+
+                        <i class="bi bi-search"></i>
+                        Load Students
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- SELECTED CLASS ATTENDANCE -->
+    {% if selected_class %}
+
+
+        <!-- CLASS INFORMATION -->
+        <div class="attendance-class-info mb-3">
+
+            <div class="attendance-class-details">
+
+                <div class="attendance-class-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+
+                <div>
+                    <h2>{{ selected_class }}</h2>
+
+                    <p>
+                        <i class="bi bi-calendar3"></i>
+                        {{ selected_date }}
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="attendance-student-count">
+                <i class="bi bi-people-fill"></i>
+                {{ students|length }} Students
+            </div>
+
+        </div>
+
+
+        {% if students %}
+
+
+            <!-- ATTENDANCE FORM -->
+            <form method="POST" action="{{ url_for('attendance') }}">
+
+                <input type="hidden"
+                       name="class_name"
+                       value="{{ selected_class }}">
+
+                <input type="hidden"
+                       name="attendance_date"
+                       value="{{ selected_date }}">
+
+
+                <div class="attendance-records-card">
+
+                    <!-- TABLE HEADER -->
+                    <div class="attendance-records-header">
+
+                        <div>
+                            <h3>
+                                <i class="bi bi-clipboard-check"></i>
+                                Student Attendance
+                            </h3>
+
+                            <p>Choose attendance status for each student.</p>
+                        </div>
+
+                        <span class="attendance-records-badge">
+                            Daily Register
+                        </span>
+
+                    </div>
+
+
+                    <!-- ATTENDANCE TABLE -->
+                    <div class="table-responsive">
+
+                        <table class="table attendance-modern-table align-middle mb-0">
+
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">#</th>
+                                    <th>Roll Number</th>
+                                    <th>Admission Number</th>
+                                    <th>Student Name</th>
+                                    <th>Section</th>
+                                    <th class="attendance-status-column">
+                                        Attendance Status
+                                    </th>
+                                </tr>
+                            </thead>
+
+
+                            <tbody>
+
+                                {% for student in students %}
+
+                                    {% set current_status = attendance_records.get(student['id'], 'Present') %}
+
+                                    <tr>
+
+                                        <td class="ps-4">
+                                            <span class="attendance-row-number">
+                                                {{ loop.index }}
+                                            </span>
+                                        </td>
+
+
+                                        <td>
+                                            <span class="attendance-roll-number">
+                                                {{ student['roll_no'] }}
+                                            </span>
+                                        </td>
+
+
+                                        <td>
+                                            <span class="attendance-admission-number">
+                                                {{ student['admission_no'] }}
+                                            </span>
+                                        </td>
+
+
+                                        <td>
+                                            <div class="attendance-student-name">
+
+                                                <div class="attendance-student-avatar">
+                                                    {{ student['full_name'][0]|upper if student['full_name'] else 'S' }}
+                                                </div>
+
+                                                <span>
+                                                    {{ student['full_name'] }}
+                                                </span>
+
+                                            </div>
+                                        </td>
+
+
+                                        <td>
+                                            <span class="attendance-section-badge">
+                                                {{ student['section'] or '-' }}
+                                            </span>
+                                        </td>
+
+
+                                        <td>
+
+                                            <select
+                                                name="status_{{ student['id'] }}"
+                                                class="form-select attendance-status-select"
+                                                aria-label="Attendance for {{ student['full_name'] }}"
+                                                required>
+
+                                                <option value="Present"
+                                                    {% if current_status == 'Present' %}selected{% endif %}>
+                                                    Present
+                                                </option>
+
+                                                <option value="Absent"
+                                                    {% if current_status == 'Absent' %}selected{% endif %}>
+                                                    Absent
+                                                </option>
+
+                                                <option value="Leave"
+                                                    {% if current_status == 'Leave' %}selected{% endif %}>
+                                                    Leave
+                                                </option>
+
+                                            </select>
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+
+                    <!-- SAVE ATTENDANCE -->
+                    <div class="attendance-save-footer">
+
+                        <div class="attendance-save-note">
+                            <i class="bi bi-info-circle"></i>
+                            Make sure all students have an attendance status selected.
+                        </div>
+
+                        <button type="submit" class="attendance-save-btn">
+
+                            <i class="bi bi-check-circle-fill"></i>
+                            Save Attendance
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+
+        {% else %}
+
+
+            <!-- NO STUDENTS -->
+            <div class="attendance-empty-card">
+
+                <div class="attendance-empty-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <h3>No Students Found</h3>
+
+                <p>
+                    No active students are registered in this class yet.
+                    Add or activate students first, then return here.
+                </p>
+
+            </div>
+
+
+        {% endif %}
+
+
+    {% else %}
+
+
+        <!-- INITIAL ATTENDANCE STATE -->
+        <div class="attendance-welcome-card">
+
+            <div class="attendance-welcome-icon">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+
+            <h2>Ready to Take Attendance?</h2>
+
+            <p>
+                Select a class and date above, then click
+                <strong>Load Students</strong> to begin.
+            </p>
+
+        </div>
+
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

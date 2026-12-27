@@ -1,0 +1,424 @@
+
+{% extends "base.html" %}
+
+{% block title %}Annual, Admission & Paper Fees | SchoolDesk{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 other-fees-page">
+
+    <!-- Header -->
+    <div class="other-fees-page-header mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="other-fees-header-icon">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+                <div>
+                    <p class="other-fees-eyebrow mb-1">SCHOOL FINANCE</p>
+                    <h2 class="other-fees-heading mb-1">Annual, Admission & Paper Fees</h2>
+                    <p class="other-fees-subtitle mb-0">
+                        Manage additional fees separately from monthly tuition fees.
+                    </p>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ url_for('fees') }}" class="btn other-fees-back-btn">
+                    <i class="bi bi-arrow-left me-1"></i> Monthly Fees
+                </a>
+                <a href="{{ url_for('fee_settings') }}" class="btn other-fees-settings-btn">
+                    <i class="bi bi-gear me-1"></i> Fee Settings
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert {% if category == 'error' %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show other-fees-alert" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Create Fee -->
+    <div class="card other-fees-form-card mb-4">
+        <div class="card-header other-fees-card-header">
+            <div class="d-flex align-items-center gap-3">
+                <div class="other-fees-card-icon">
+                    <i class="bi bi-plus-circle"></i>
+                </div>
+                <div>
+                    <h5 class="mb-1">Create a Fee Record</h5>
+                    <p class="mb-0">Generate a fee record for an individual student.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+            <form method="POST" action="{{ url_for('other_fees') }}">
+                <div class="row g-3">
+
+                    <div class="col-md-6 col-lg-4">
+                        <label for="student_id" class="other-fees-label">
+                            Student <span class="text-danger">*</span>
+                        </label>
+                        <select name="student_id" id="student_id" class="form-select other-fees-input" required>
+                            <option value="">Select Student</option>
+                            {% for student in students %}
+                                <option value="{{ student.id }}">
+                                    {{ student.full_name }} — {{ student.class_name }}
+                                    | {{ student.admission_no }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label for="fee_type" class="other-fees-label">
+                            Fee Type <span class="text-danger">*</span>
+                        </label>
+                        <select name="fee_type" id="fee_type" class="form-select other-fees-input" required>
+                            <option value="">Select Fee Type</option>
+                            <option value="Annual">Annual Fee ({{ current_year }})</option>
+                            <option value="Admission">Admission Fee</option>
+                            <option value="Paper">Paper / Exam Fee</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 col-lg-4" id="paperLabelContainer" style="display: none;">
+                        <label for="paper_label" class="other-fees-label">
+                            Paper / Exam Name <span class="text-danger">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="paper_label"
+                            id="paper_label"
+                            class="form-control other-fees-input"
+                            placeholder="e.g. First Term Exam"
+                            maxlength="100"
+                        >
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label for="due_date" class="other-fees-label">
+                            Due Date <span class="text-danger">*</span>
+                        </label>
+                        <input
+                            type="date"
+                            name="due_date"
+                            id="due_date"
+                            class="form-control other-fees-input"
+                            value="{{ today }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-12">
+                        <div class="other-fees-info">
+                            <i class="bi bi-info-circle-fill"></i>
+                            <span>
+                                Fee amount is automatically taken from the selected student's class fee settings.
+                                Configure the fee amounts in <strong>Fee Settings</strong> before creating records.
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-12 d-flex justify-content-end">
+                        <button type="submit" class="btn other-fees-create-btn">
+                            <i class="bi bi-plus-lg me-2"></i>Create Fee Record
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Fee Records -->
+    <div class="card other-fees-records-card">
+        <div class="card-header other-fees-card-header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="other-fees-card-icon records-icon">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-1">Fee Records</h5>
+                        <p class="mb-0">Track fee payments and outstanding balances.</p>
+                    </div>
+                </div>
+
+                <span class="other-fees-records-badge">
+                    {{ fee_records|length }} Records
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+
+            <!-- Search -->
+            <form method="GET" action="{{ url_for('other_fees') }}" class="other-fees-search-form mb-4">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input
+                        type="search"
+                        name="q"
+                        class="form-control"
+                        placeholder="Search student, admission no, class or fee type..."
+                        value="{{ search_term }}"
+                    >
+                    <button type="submit" class="btn other-fees-search-btn">
+                        Search
+                    </button>
+
+                    {% if search_term %}
+                        <a href="{{ url_for('other_fees') }}" class="btn other-fees-clear-btn">
+                            Clear
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table class="table align-middle other-fees-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student</th>
+                            <th>Class</th>
+                            <th>Fee Type</th>
+                            <th>Year / Paper</th>
+                            <th>Amount Due</th>
+                            <th>Paid</th>
+                            <th>Balance</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for fee in fee_records %}
+                            <tr>
+                                <td>
+                                    <span class="other-fees-row-number">{{ loop.index }}</span>
+                                </td>
+
+                                <td>
+                                    <div class="other-fees-student-cell">
+                                        <div class="other-fees-student-avatar">
+                                            <i class="bi bi-person"></i>
+                                        </div>
+                                        <div>
+                                            <div class="other-fees-student-name">{{ fee.full_name }}</div>
+                                            <small class="text-muted">{{ fee.admission_no }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="other-fees-class-badge">{{ fee.class_name }}</span>
+                                </td>
+
+                                <td>
+                                    {% if fee.fee_type == 'Annual' %}
+                                        <span class="other-fees-type annual-type">Annual</span>
+                                    {% elif fee.fee_type == 'Admission' %}
+                                        <span class="other-fees-type admission-type">Admission</span>
+                                    {% else %}
+                                        <span class="other-fees-type paper-type">Paper / Exam</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ fee.fee_label }}</td>
+
+                                <td class="other-fees-amount">
+                                    Rs. {{ "%.2f"|format(fee.amount_due) }}
+                                </td>
+
+                                <td class="other-fees-paid">
+                                    Rs. {{ "%.2f"|format(fee.amount_paid) }}
+                                </td>
+
+                                <td class="{% if fee.balance > 0 %}other-fees-balance{% else %}other-fees-zero-balance{% endif %}">
+                                    Rs. {{ "%.2f"|format(fee.balance) }}
+                                </td>
+
+                                <td class="other-fees-date">{{ fee.due_date }}</td>
+
+                                <td>
+                                    {% if fee.balance <= 0 %}
+                                        <span class="other-fees-status status-paid">Paid</span>
+                                    {% elif fee.amount_paid > 0 %}
+                                        <span class="other-fees-status status-partial">Partial</span>
+                                    {% else %}
+                                        <span class="other-fees-status status-unpaid">Unpaid</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <div class="other-fees-actions">
+                                        {% if fee.balance > 0 %}
+                                            <button
+                                                type="button"
+                                                class="btn other-fees-pay-btn"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#otherPaymentModal{{ fee.fee_id }}"
+                                                title="Receive Payment"
+                                            >
+                                                <i class="bi bi-cash-coin"></i>
+                                            </button>
+                                        {% endif %}
+
+                                        <a
+                                            href="{{ url_for('other_fee_history', fee_id=fee.fee_id) }}"
+                                            class="btn other-fees-history-btn"
+                                            title="Payment History"
+                                        >
+                                            <i class="bi bi-clock-history"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+
+                        {% else %}
+                            <tr>
+                                <td colspan="11" class="text-center py-5">
+                                    <div class="other-fees-empty">
+                                        <i class="bi bi-receipt"></i>
+                                        <h6>No Fee Records Found</h6>
+                                        <p class="mb-0">
+                                            Create an annual, admission or paper fee record above.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Payment Modals: kept outside the table -->
+{% for fee in fee_records %}
+    {% if fee.balance > 0 %}
+        <div class="modal fade" id="otherPaymentModal{{ fee.fee_id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content other-fees-payment-modal">
+
+                    <div class="modal-header other-fees-modal-header">
+                        <div>
+                            <h5 class="modal-title">Receive {{ fee.fee_type }} Fee</h5>
+                            <small>Record a payment for this student.</small>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('add_other_fee_payment', fee_id=fee.fee_id) }}">
+                        <div class="modal-body p-4">
+
+                            <div class="other-fees-payment-student mb-3">
+                                <div class="fw-semibold">{{ fee.full_name }}</div>
+                                <small>{{ fee.class_name }} · {{ fee.admission_no }}</small>
+                                <div class="mt-2">
+                                    <span class="other-fees-type {% if fee.fee_type == 'Annual' %}annual-type{% elif fee.fee_type == 'Admission' %}admission-type{% else %}paper-type{% endif %}">
+                                        {{ fee.fee_type }}
+                                    </span>
+                                    <span class="text-muted ms-2">{{ fee.fee_label }}</span>
+                                </div>
+                            </div>
+
+                            <div class="other-fees-modal-balance mb-3">
+                                <small>Remaining Balance</small>
+                                <h4>Rs. {{ "%.2f"|format(fee.balance) }}</h4>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="other-fees-label">Amount Received (Rs.)</label>
+                                <input
+                                    type="number"
+                                    name="amount_paid"
+                                    class="form-control other-fees-input"
+                                    min="0.01"
+                                    max="{{ fee.balance }}"
+                                    step="0.01"
+                                    required
+                                >
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="other-fees-label">Payment Date</label>
+                                <input
+                                    type="date"
+                                    name="payment_date"
+                                    class="form-control other-fees-input"
+                                    value="{{ today }}"
+                                    required
+                                >
+                            </div>
+
+                            <div>
+                                <label class="other-fees-label">Notes (Optional)</label>
+                                <input
+                                    type="text"
+                                    name="notes"
+                                    class="form-control other-fees-input"
+                                    maxlength="250"
+                                    placeholder="Optional payment details"
+                                >
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer other-fees-modal-footer">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+                            <button type="submit" class="btn other-fees-confirm-btn">
+                                <i class="bi bi-check-circle me-1"></i>Save Payment
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endfor %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const feeType = document.getElementById("fee_type");
+    const paperContainer = document.getElementById("paperLabelContainer");
+    const paperLabel = document.getElementById("paper_label");
+
+    if (feeType && paperContainer && paperLabel) {
+        function updatePaperField() {
+            const isPaper = feeType.value === "Paper";
+
+            paperContainer.style.display = isPaper ? "block" : "none";
+            paperLabel.required = isPaper;
+
+            if (!isPaper) {
+                paperLabel.value = "";
+            }
+        }
+
+        feeType.addEventListener("change", updatePaperField);
+        updatePaperField();
+    }
+});
+</script>
+
+{% endblock %}

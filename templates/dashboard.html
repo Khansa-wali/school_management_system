@@ -1,0 +1,789 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | SchoolDesk{% endblock %}
+
+{% block content %}
+
+<!-- DASHBOARD HEADER -->
+<div class="dashboard-welcome-header mb-5">
+
+    <h1 class="dashboard-main-title mb-2">
+        Welcome to SchoolDesk!
+    </h1>
+
+    <p class="dashboard-subtitle mb-0">
+        Monitor your school's performance and activities.
+    </p>
+
+</div>
+
+<!-- DASHBOARD MONTH SELECTOR -->
+<div class="dashboard-month-wrapper mb-4">
+
+    <form method="GET"
+          action="{{ url_for('dashboard') }}"
+          class="dashboard-month-form">
+
+        <div class="dashboard-month-info">
+            <div class="dashboard-month-icon">
+                <i class="bi bi-calendar3"></i>
+            </div>
+
+            <div>
+                <h6>Dashboard Overview</h6>
+                <span>Select month to view dashboard statistics</span>
+            </div>
+        </div>
+
+        <div class="dashboard-month-control">
+
+            <label for="dashboardMonth">
+                Dashboard Month
+            </label>
+
+            <div class="dashboard-month-input">
+                <i class="bi bi-calendar-event"></i>
+
+                <input
+                    type="month"
+                    id="dashboardMonth"
+                    name="month"
+                    value="{{ selected_month }}"
+                    onchange="this.form.submit()"
+                >
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+<!-- TOP STATISTICS -->
+<div class="row g-3 mb-4">
+
+    <!-- TOTAL STUDENTS CARD -->
+<div class="col-xl-4 col-md-6">
+    <div class="student-summary-card h-100">
+
+        <!-- BLUE HEADER SECTION -->
+        <div class="student-card-header">
+
+            <div class="student-card-info">
+                <div class="student-summary-label">TOTAL STUDENTS</div>
+
+                <div class="student-summary-number">
+                    {{ total_students }}
+                </div>
+
+                <div class="student-summary-note">
+                    All registered students
+                </div>
+            </div>
+
+            <div class="student-summary-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+
+        </div>
+
+        <!-- LIGHT BLUE STATUS SECTION -->
+        <div class="student-status-section">
+
+            <div class="student-status-item">
+
+                <div class="student-status-heading">
+                    <span class="status-indicator active-indicator"></span>
+                    <span class="student-status-label">Active</span>
+                </div>
+
+                <div class="student-status-values">
+                    <strong>{{ active_students }}</strong>
+                    <span class="active-percentage">
+                        ({{ active_percentage }}%)
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="student-status-divider"></div>
+
+            <div class="student-status-item">
+
+                <div class="student-status-heading">
+                    <span class="status-indicator inactive-indicator"></span>
+                    <span class="student-status-label">Non-Active</span>
+                </div>
+
+                <div class="student-status-values">
+                    <strong>{{ non_active_students }}</strong>
+                    <span class="inactive-percentage">
+                        ({{ non_active_percentage }}%)
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+    <!-- TOTAL CLASSES CARD -->
+<div class="col-xl-4 col-md-6">
+    <div class="class-summary-card h-100">
+
+        <!-- GREEN HEADER SECTION -->
+        <div class="class-card-header">
+
+            <div class="class-card-info">
+                <div class="class-summary-label">TOTAL CLASSES</div>
+
+                <div class="class-summary-number">
+                    {{ class_count }}
+                </div>
+
+                <div class="class-summary-note">
+                    Classes represented
+                    <br>
+                    in student records
+                </div>
+            </div>
+
+            <div class="class-summary-icon">
+                <i class="bi bi-building-fill"></i>
+            </div>
+
+        </div>
+
+        <!-- LIGHT MINT BOTTOM SECTION -->
+        <div class="class-breakdown">
+
+            {% for class_item in class_breakdown %}
+            <div class="class-breakdown-item">
+
+                <span class="class-dot"></span>
+
+                <div class="class-breakdown-name">
+                    {{ class_item["class_name"] }}
+                </div>
+
+                <strong>
+                    {{ class_item["student_count"] }}
+                </strong>
+
+            </div>
+            {% endfor %}
+
+            {% if not class_breakdown %}
+                <div class="class-breakdown-empty">
+                    No classes available
+                </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+</div>
+
+    <!-- TOTAL TEACHERS CARD -->
+<div class="col-xl-4 col-md-6">
+    <div class="teacher-summary-card h-100">
+
+        <!-- PURPLE HEADER SECTION -->
+        <div class="teacher-card-header">
+
+            <div class="teacher-card-info">
+
+                <div class="teacher-summary-label">
+                    TOTAL TEACHERS
+                </div>
+
+                <div class="teacher-summary-number">
+                    {{ total_teachers }}
+                </div>
+
+                <div class="teacher-summary-note">
+                    All registered teachers
+                </div>
+
+            </div>
+
+            <div class="teacher-summary-icon">
+                <i class="bi bi-person-badge-fill"></i>
+            </div>
+
+        </div>
+
+        <!-- LIGHT PURPLE BOTTOM SECTION -->
+        <div class="teacher-status-section">
+
+            <div class="teacher-status-item">
+
+                <div class="teacher-status-heading">
+                    <span class="teacher-status-indicator teacher-active-indicator"></span>
+                    <span class="teacher-status-label">Active</span>
+                </div>
+
+                <div class="teacher-status-values">
+                    <strong>{{ active_teachers }}</strong>
+                    <span class="teacher-active-percentage">
+                        ({{ active_teacher_percentage }}%)
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="teacher-status-divider"></div>
+
+            <div class="teacher-status-item">
+
+                <div class="teacher-status-heading">
+                    <span class="teacher-status-indicator teacher-inactive-indicator"></span>
+                    <span class="teacher-status-label">Non-Active</span>
+                </div>
+
+                <div class="teacher-status-values">
+                    <strong>{{ non_active_teachers }}</strong>
+                    <span class="teacher-inactive-percentage">
+                        ({{ non_active_teacher_percentage }}%)
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+<!-- STUDENT AND TEACHER ATTENDANCE -->
+<div class="row g-3 mb-4">
+
+ <!-- STUDENT AND TEACHER ATTENDANCE -->
+<div class="row g-3 mb-4">
+
+  
+<!-- STUDENT ATTENDANCE -->
+<div class="col-xl-6">
+    <div class="attendance-summary-card student-attendance-card h-100">
+
+        <!-- CARD HEADER -->
+        <div class="attendance-card-header">
+            <div>
+                <h2 class="attendance-card-title">
+                    Student Attendance
+                </h2>
+                <p class="attendance-card-subtitle">
+                    Today's attendance
+                </p>
+            </div>
+
+            <div class="attendance-card-icon student-attendance-icon">
+                <i class="bi bi-calendar2-check-fill"></i>
+            </div>
+        </div>
+
+        <!-- ATTENDANCE STATUS -->
+        <div class="row g-3 attendance-status-row">
+
+            <div class="col-4">
+                <div class="attendance-status-box present-box">
+                    <div class="attendance-status-heading">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Present</span>
+                    </div>
+                    <div class="attendance-status-number">
+                        {{ today_present }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="attendance-status-box absent-box">
+                    <div class="attendance-status-heading">
+                        <i class="bi bi-x-circle-fill"></i>
+                        <span>Absent</span>
+                    </div>
+                    <div class="attendance-status-number">
+                        {{ today_absent }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="attendance-status-box leave-box">
+                    <div class="attendance-status-heading">
+                        <i class="bi bi-clock-fill"></i>
+                        <span>Leave</span>
+                    </div>
+                    <div class="attendance-status-number">
+                        {{ today_leave }}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CARD FOOTER -->
+        <div class="attendance-card-footer">
+            <a href="{{ url_for('attendance') }}">
+                Manage Student Attendance
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<!-- TEACHER ATTENDANCE -->
+<div class="col-xl-6">
+    <div class="attendance-summary-card teacher-attendance-card h-100">
+
+        <!-- CARD HEADER -->
+        <div class="attendance-card-header">
+            <div>
+                <h2 class="attendance-card-title">
+                    Teacher Attendance
+                </h2>
+                <p class="attendance-card-subtitle">
+                    Today's attendance
+                </p>
+            </div>
+
+            <div class="attendance-card-icon teacher-attendance-icon">
+                <i class="bi bi-person-workspace"></i>
+            </div>
+        </div>
+
+        <!-- ATTENDANCE STATUS -->
+        <div class="row g-3 attendance-status-row">
+
+            <div class="col-4">
+                <div class="attendance-status-box present-box">
+                    <div class="attendance-status-heading">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Present</span>
+                    </div>
+                    <div class="attendance-status-number">
+                        {{ teacher_present }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="attendance-status-box absent-box">
+                    <div class="attendance-status-heading">
+                        <i class="bi bi-x-circle-fill"></i>
+                        <span>Absent</span>
+                    </div>
+                    <div class="attendance-status-number">
+                        {{ teacher_absent }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="attendance-status-box leave-box">
+                    <div class="attendance-status-heading">
+                        <i class="bi bi-clock-fill"></i>
+                        <span>Leave</span>
+                    </div>
+                    <div class="attendance-status-number">
+                        {{ teacher_leave }}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CARD FOOTER -->
+        <div class="attendance-card-footer">
+            <a href="{{ url_for('attendance') }}">
+                Manage Teacher Attendance
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<!-- MONTHLY ATTENDANCE AND FINANCE -->
+<div class="row g-3 mb-4">
+
+    
+<!-- MONTHLY ATTENDANCE -->
+<div class="col-xl-6">
+    <div class="monthly-summary-card h-100">
+
+        <!-- PURPLE HEADER -->
+        <div class="monthly-card-header">
+
+            <div>
+                <div class="monthly-card-title">
+                    MONTHLY ATTENDANCE
+                </div>
+
+                <div class="monthly-card-subtitle">
+                    Selected month: {{ selected_month }}
+                </div>
+            </div>
+
+            <div class="monthly-card-icon">
+                <i class="bi bi-calendar2-week-fill"></i>
+            </div>
+
+        </div>
+
+        <!-- MONTHLY ATTENDANCE RECORDS -->
+        <div class="monthly-attendance-list">
+
+            <div class="monthly-attendance-item">
+                <div class="monthly-attendance-left">
+                    <span class="monthly-dot monthly-present-dot"></span>
+                    <span>Present Records</span>
+                </div>
+
+                <strong class="monthly-present-text">
+                    {{ monthly_present }}
+                </strong>
+            </div>
+
+            <div class="monthly-attendance-item">
+                <div class="monthly-attendance-left">
+                    <span class="monthly-dot monthly-absent-dot"></span>
+                    <span>Absent Records</span>
+                </div>
+
+                <strong class="monthly-absent-text">
+                    {{ monthly_absent }}
+                </strong>
+            </div>
+
+            <div class="monthly-attendance-item">
+                <div class="monthly-attendance-left">
+                    <span class="monthly-dot monthly-leave-dot"></span>
+                    <span>Leave Records</span>
+                </div>
+
+                <strong class="monthly-leave-text">
+                    {{ monthly_leave }}
+                </strong>
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="monthly-card-footer">
+            <i class="bi bi-info-circle-fill"></i>
+            Monthly student attendance summary
+        </div>
+
+    </div>
+</div>
+    <!-- FINANCE OVERVIEW -->
+<div class="col-xl-6">
+    <div class="finance-summary-card h-100">
+
+        <!-- CARD HEADER -->
+        <div class="finance-card-header d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <div class="finance-card-title">
+                    FINANCE OVERVIEW
+                </div>
+
+                <div class="finance-card-subtitle">
+                    Monthly fee collection — {{ selected_month }}
+                </div>
+            </div>
+
+            <div class="finance-card-icon">
+                <i class="bi bi-wallet-fill"></i>
+            </div>
+        </div>
+
+        <!-- FINANCE AMOUNTS -->
+        <div class="finance-amount-list">
+
+            <div class="finance-amount-item expected-amount">
+                <div class="finance-amount-icon">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+
+                <div class="finance-amount-details">
+                    <span>Total Fees Expected</span>
+                    <strong>
+                        Rs. {{ "%.2f"|format(total_fee_due) }}
+                    </strong>
+                </div>
+            </div>
+
+            <div class="finance-amount-item received-amount">
+                <div class="finance-amount-icon">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+
+                <div class="finance-amount-details">
+                    <span>Fees Received</span>
+                    <strong class="finance-received-text">
+                        Rs. {{ "%.2f"|format(total_fee_paid) }}
+                    </strong>
+                </div>
+            </div>
+
+            <div class="finance-amount-item remaining-amount">
+                <div class="finance-amount-icon">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+
+                <div class="finance-amount-details">
+                    <span>Remaining Balance</span>
+                    <strong class="finance-remaining-text">
+                        Rs. {{ "%.2f"|format(total_fee_balance) }}
+                    </strong>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FEE COLLECTION PROGRESS -->
+        <div class="finance-progress-section">
+
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="finance-progress-label">
+                    <i class="bi bi-graph-up-arrow me-1"></i>
+                    Fee Collection Progress
+                </span>
+
+                <strong class="finance-received-text">
+                    {{ fee_received_percentage }}%
+                </strong>
+            </div>
+
+            <div class="progress finance-progress">
+                <div
+                    id="feeProgressBar"
+                    class="progress-bar bg-success"
+                    role="progressbar"
+                    data-percentage="{{ fee_received_percentage }}"
+                    aria-valuenow="{{ fee_received_percentage }}"
+                    aria-valuemin="0"
+                    aria-valuemax="100">
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-3 small">
+                <span class="finance-received-text">
+                    <i class="bi bi-circle-fill me-1"></i>
+                    Received: {{ fee_received_percentage }}%
+                </span>
+
+                <span class="finance-remaining-text">
+                    <i class="bi bi-circle-fill me-1"></i>
+                    Remaining: {{ fee_remaining_percentage }}%
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- FEE MANAGEMENT LINK -->
+<div class="mt-4">
+    <a href="{{ url_for('fees') }}"
+       class="text-decoration-none small">
+        View Fee Management →
+    </a>
+</div>
+
+</div>
+<!-- EXAMINATION PERFORMANCE -->
+<div class="row g-3 mb-4">
+
+    <!-- PERFORMANCE OVERVIEW -->
+<div class="col-xl-4">
+    <div class="performance-summary-card h-100">
+
+        <!-- HEADER -->
+        <div class="performance-card-header d-flex justify-content-between align-items-center">
+
+            <div>
+                <div class="performance-card-title">
+                    PERFORMANCE OVERVIEW
+                </div>
+
+                <div class="performance-card-subtitle">
+                    Overall examination results
+                </div>
+            </div>
+
+            <div class="performance-card-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+
+        </div>
+
+        <!-- PERFORMANCE CIRCLE -->
+        <div class="performance-circle-area">
+
+            <div class="performance-circle"
+                 style="--performance: {{ overall_performance }};">
+
+                <div class="performance-circle-inner">
+                    <strong>{{ overall_performance }}%</strong>
+                    <span>Average Score</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PERFORMANCE NOTE -->
+        <div class="performance-summary-note">
+            <i class="bi bi-award-fill"></i>
+            Overall average examination percentage
+        </div>
+
+        <!-- FOOTER -->
+        <div class="performance-card-footer">
+            <a href="{{ url_for('results') }}">
+                View Examination Results
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+    </div>
+</div>
+    <!-- YEAR-WISE PERFORMANCE -->
+<div class="col-xl-8">
+    <div class="performance-chart-card h-100">
+
+        <!-- HEADER -->
+        <div class="performance-chart-header d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+                <div class="performance-chart-title">
+                    YEAR-WISE EXAMINATION PERFORMANCE
+                </div>
+
+                <div class="performance-chart-subtitle">
+                    Average percentage of completed student results
+                </div>
+            </div>
+
+            <div class="performance-chart-icon">
+                <i class="bi bi-bar-chart-line-fill"></i>
+            </div>
+
+        </div>
+
+        <!-- CHART -->
+        {% if performance_labels %}
+
+            <div class="performance-chart-container">
+                <canvas id="performanceChart"></canvas>
+            </div>
+
+        {% else %}
+
+            <div class="empty-state py-5">
+                <i class="bi bi-bar-chart fs-1 text-secondary"></i>
+
+                <h3 class="h6 mt-2">
+                    No examination results available
+                </h3>
+
+                <p class="text-secondary mb-0">
+                    Enter and complete examination marks to see performance.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+</div>
+<!-- PERFORMANCE CHART DATA -->
+{% if performance_labels %}
+<div
+    id="performanceChartData"
+    data-labels="{{ performance_labels|tojson|forceescape }}"
+    data-values="{{ performance_values|tojson|forceescape }}"
+    hidden>
+</div>
+{% endif %}
+
+<!-- CHART AND FINANCE JAVASCRIPT -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // FEE COLLECTION PROGRESS BAR
+    const feeBar = document.getElementById("feeProgressBar");
+
+    if (feeBar) {
+        const percentage = Number(feeBar.dataset.percentage) || 0;
+
+        feeBar.style.width =
+            Math.min(Math.max(percentage, 0), 100) + "%";
+    }
+
+    // EXAMINATION PERFORMANCE CHART
+    const canvas = document.getElementById("performanceChart");
+    const chartData = document.getElementById("performanceChartData");
+
+    if (!canvas || !chartData || typeof Chart === "undefined") {
+        return;
+    }
+
+    try {
+        const labels = JSON.parse(chartData.dataset.labels);
+        const values = JSON.parse(chartData.dataset.values);
+
+        new Chart(canvas, {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: "Average Result Percentage",
+                    data: values,
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+
+                        title: {
+                            display: true,
+                            text: "Percentage (%)"
+                        }
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error("Dashboard chart error:", error);
+    }
+
+});
+</script>
+
+{% endblock %}

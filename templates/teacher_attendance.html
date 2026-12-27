@@ -1,0 +1,181 @@
+
+{% extends "base.html" %}
+
+{% block title %}Teacher Attendance | SchoolDesk{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4 teacher-attendance-page">
+
+    <!-- PAGE HEADER -->
+    <div class="teacher-attendance-header mb-4">
+        <div class="teacher-attendance-header-icon">
+            <i class="bi bi-calendar-check"></i>
+        </div>
+
+        <div>
+            <h2>Teacher Attendance</h2>
+            <p>Mark and manage individual teacher attendance</p>
+        </div>
+    </div>
+
+    <!-- TEACHER INFORMATION -->
+    <div class="teacher-attendance-profile-card mb-4">
+
+        <div class="teacher-attendance-avatar">
+            <i class="bi bi-person-workspace"></i>
+        </div>
+
+        <div class="teacher-attendance-profile-info">
+            <span>Selected Teacher</span>
+            <h4>{{ teacher.full_name }}</h4>
+            <p>
+                Teacher ID: {{ teacher.teacher_id }}
+                {% if teacher.subject %}
+                    <span class="mx-2">|</span>
+                    Subject: {{ teacher.subject }}
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="teacher-attendance-profile-status">
+            {% if teacher.status == 'Active' %}
+                <span class="teacher-attendance-active">Active</span>
+            {% else %}
+                <span class="teacher-attendance-inactive">Inactive</span>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- DATE SELECTION -->
+    <div class="teacher-attendance-card mb-4">
+
+        <div class="teacher-attendance-card-heading">
+            <i class="bi bi-calendar3"></i>
+            <div>
+                <h5>Select Attendance Date</h5>
+                <p>Choose the date for attendance</p>
+            </div>
+        </div>
+
+        <form method="GET"
+              action="{{ url_for('teacher_attendance') }}"
+              class="teacher-attendance-date-form">
+
+            <input type="hidden"
+                   name="teacher_id"
+                   value="{{ teacher.id }}">
+
+            <div class="teacher-attendance-date-field">
+                <label for="attendance_date">Attendance Date</label>
+
+                <input
+                    type="date"
+                    id="attendance_date"
+                    name="attendance_date"
+                    value="{{ selected_date }}"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="teacher-attendance-load-btn">
+                <i class="bi bi-search"></i>
+                Load Date
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- MARK ATTENDANCE -->
+    <div class="teacher-attendance-card">
+
+        <div class="teacher-attendance-card-heading">
+            <i class="bi bi-clipboard-check"></i>
+            <div>
+                <h5>Mark Attendance</h5>
+                <p>Set attendance status for {{ teacher.full_name }}</p>
+            </div>
+        </div>
+
+        {% if teacher.status == 'Active' %}
+
+        <form method="POST"
+              action="{{ url_for('teacher_attendance') }}">
+
+            <input type="hidden"
+                   name="teacher_id"
+                   value="{{ teacher.id }}">
+
+            <input type="hidden"
+                   name="attendance_date"
+                   value="{{ selected_date }}">
+
+            <div class="teacher-attendance-status-area">
+
+                <label for="teacher_status">
+                    Attendance Status
+                </label>
+
+                <select
+                    name="status"
+                    id="teacher_status"
+                    class="teacher-attendance-status-select"
+                    required
+                >
+                    <option value="Present"
+                        {% if attendance_status == 'Present' %}selected{% endif %}>
+                        Present
+                    </option>
+
+                    <option value="Absent"
+                        {% if attendance_status == 'Absent' %}selected{% endif %}>
+                        Absent
+                    </option>
+
+                    <option value="Leave"
+                        {% if attendance_status == 'Leave' %}selected{% endif %}>
+                        Leave
+                    </option>
+                </select>
+
+            </div>
+
+            <div class="teacher-attendance-actions">
+
+                <a href="{{ url_for('teachers') }}"
+                   class="teacher-attendance-back-btn">
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Teachers
+                </a>
+
+                <button type="submit"
+                        class="teacher-attendance-save-btn">
+                    <i class="bi bi-check-circle"></i>
+                    Save Attendance
+                </button>
+
+            </div>
+
+        </form>
+
+        {% else %}
+
+        <div class="teacher-attendance-inactive-message">
+            Attendance cannot be marked because this teacher is Inactive.
+        </div>
+
+        <a href="{{ url_for('teachers') }}"
+           class="teacher-attendance-back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Teachers
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

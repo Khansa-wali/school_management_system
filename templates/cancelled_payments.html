@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4 mb-5">
+    <a href="{{ url_for('fees') }}" class="btn btn-secondary mb-3">Back to Fees</a>
+    <h4>Cancelled Payments</h4>
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm">
+            <tr><th>Receipt</th><th>Type</th><th>Student</th><th>Amount</th><th>Paid On</th><th>Reason</th><th>Cancelled By</th><th>Cancelled At</th></tr>
+            {% for row in rows %}
+            <tr>
+                <td>{{ row.receipt_no }}</td><td>{{ row.fee_kind|title }}</td><td>{{ row.student_name }}</td>
+                <td>Rs. {{ "%.2f"|format(row.amount) }}</td><td>{{ row.payment_date }}</td>
+                <td>{{ row.reason }}</td><td>{{ row.cancelled_by }}</td><td>{{ row.cancelled_at }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8">No cancelled payments.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endblock %}

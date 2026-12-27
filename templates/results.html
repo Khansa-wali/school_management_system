@@ -1,0 +1,547 @@
+
+{% extends "base.html" %}
+
+{% block title %}Exam Results | SchoolDesk{% endblock %}
+
+{% block content %}
+
+<div class="results-page">
+
+    <!-- PAGE HEADER -->
+    <div class="results-page-header">
+
+        <div class="results-page-heading">
+
+            <div class="results-header-icon">
+                <i class="bi bi-bar-chart-line"></i>
+            </div>
+
+            <div>
+                <p class="results-eyebrow">ACADEMIC MANAGEMENT</p>
+                <h1>Examination Results</h1>
+                <p class="results-subtitle">
+                    Review student performance and examination results.
+                </p>
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('exams') }}" class="results-manage-btn">
+            <i class="bi bi-journal-bookmark"></i>
+            Manage Exams
+        </a>
+
+    </div>
+
+
+    <!-- SELECT EXAM -->
+    <div class="results-selection-card">
+
+        <div class="results-card-header">
+
+            <div class="results-card-heading">
+
+                <div class="results-card-icon">
+                    <i class="bi bi-filter-circle"></i>
+                </div>
+
+                <div>
+                    <h2>Select Examination</h2>
+                    <p>Choose an examination to view its results.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="results-selection-body">
+
+            <form method="GET" action="{{ url_for('results') }}">
+
+                <div class="row align-items-end g-3">
+
+                    <div class="col-lg-8">
+
+                        <label for="exam_id" class="results-form-label">
+                            Examination <span>*</span>
+                        </label>
+
+                        <div class="results-input-wrap">
+
+                            <i class="bi bi-mortarboard"></i>
+
+                            <select
+                                id="exam_id"
+                                name="exam_id"
+                                class="form-select results-form-control"
+                                required
+                            >
+
+                                <option value="">Select Exam</option>
+
+                                {% for item in exams %}
+
+                                <option
+                                    value="{{ item.id }}"
+                                    {% if selected_exam_id|string == item.id|string %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ item.exam_name }} -
+                                    {{ item.class_name }} -
+                                    {{ item.session }}
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-lg-4">
+
+                        <button type="submit" class="results-search-btn">
+                            <i class="bi bi-search"></i>
+                            View Results
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    {% if exam %}
+
+    <!-- EXAM INFORMATION -->
+    <div class="results-exam-info-card">
+
+        <div class="results-exam-info-content">
+
+            <div class="results-exam-icon">
+                <i class="bi bi-journal-check"></i>
+            </div>
+
+            <div>
+                <span class="results-exam-label">CURRENT EXAMINATION</span>
+
+                <h2>{{ exam.exam_name }}</h2>
+
+                <div class="results-exam-details">
+
+                    <span>
+                        <i class="bi bi-mortarboard"></i>
+                        {{ exam.class_name }}
+                    </span>
+
+                    <span>
+                        <i class="bi bi-calendar-range"></i>
+                        {{ exam.session }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="results-exam-status">
+            <i class="bi bi-check-circle-fill"></i>
+            Examination Selected
+        </div>
+
+    </div>
+
+
+    <!-- RESULT SUMMARY -->
+    {% set total_students = results|length %}
+    {% set completed_students = results|selectattr('completed')|list|length %}
+    {% set pending_students = total_students - completed_students %}
+
+    <div class="results-summary-section">
+
+        <div class="results-section-heading">
+            <h2>Result Overview</h2>
+            <p>Summary of examination result completion.</p>
+        </div>
+
+
+        <div class="row g-3">
+
+            <!-- TOTAL STUDENTS -->
+            <div class="col-lg-4 col-md-6">
+
+                <div class="results-summary-card results-total-card">
+
+                    <div class="results-summary-top">
+                        <div class="results-summary-icon">
+                            <i class="bi bi-people"></i>
+                        </div>
+
+                        <span class="results-summary-label">
+                            TOTAL STUDENTS
+                        </span>
+                    </div>
+
+                    <div class="results-summary-bottom">
+                        <h3>{{ total_students }}</h3>
+                        <span>Students in this exam</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- COMPLETED -->
+            <div class="col-lg-4 col-md-6">
+
+                <div class="results-summary-card results-completed-card">
+
+                    <div class="results-summary-top">
+                        <div class="results-summary-icon">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+
+                        <span class="results-summary-label">
+                            RESULTS COMPLETED
+                        </span>
+                    </div>
+
+                    <div class="results-summary-bottom">
+                        <h3>{{ completed_students }}</h3>
+                        <span>Students with complete marks</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- PENDING -->
+            <div class="col-lg-4 col-md-6">
+
+                <div class="results-summary-card results-pending-card">
+
+                    <div class="results-summary-top">
+                        <div class="results-summary-icon">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+
+                        <span class="results-summary-label">
+                            RESULTS PENDING
+                        </span>
+                    </div>
+
+                    <div class="results-summary-bottom">
+                        <h3>{{ pending_students }}</h3>
+                        <span>Students with missing marks</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MARKS ENTRY PROGRESS -->
+    {% set progress = (completed_students / total_students * 100) if total_students else 0 %}
+
+    <div class="results-progress-card">
+
+        <div class="results-progress-header">
+
+            <div>
+                <h2>
+                    <i class="bi bi-graph-up-arrow"></i>
+                    Marks Entry Progress
+                </h2>
+
+                <p>
+                    Monitor completion of student examination marks.
+                </p>
+            </div>
+
+            <div class="results-progress-percentage">
+                {{ progress|round(1) }}%
+            </div>
+
+        </div>
+
+
+        <div class="results-progress-details">
+            <span>
+                {{ completed_students }} of {{ total_students }} students completed
+            </span>
+
+            <span>
+                {{ pending_students }} pending
+            </span>
+        </div>
+
+
+        <progress
+            class="results-progress-native"
+            value="{{ progress|round(1) }}"
+            max="100"
+            aria-label="Marks entry progress"
+        >
+            {{ progress|round(1) }}%
+        </progress>
+
+    </div>
+
+
+    <!-- STUDENT RESULTS TABLE -->
+    <div class="results-records-card">
+
+        <div class="results-card-header">
+
+            <div class="results-card-heading">
+
+                <div class="results-card-icon records-icon">
+                    <i class="bi bi-table"></i>
+                </div>
+
+                <div>
+                    <h2>Students Examination Results</h2>
+                    <p>Detailed marks, grades and student performance.</p>
+                </div>
+
+            </div>
+
+            <span class="results-records-badge">
+                <i class="bi bi-people"></i>
+                {{ total_students }} Students
+            </span>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table results-modern-table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>STUDENT ID</th>
+                        <th>ADMISSION NO.</th>
+                        <th>ROLL NO.</th>
+                        <th>STUDENT NAME</th>
+                        <th>TOTAL MARKS</th>
+                        <th>OBTAINED</th>
+                        <th>PERCENTAGE</th>
+                        <th>GRADE</th>
+                        <th>STATUS</th>
+                        <th>RESULT CARD</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for result in results %}
+
+                    <tr>
+
+                        <td>
+                            <span class="results-id-badge">
+                                #{{ result.student.id }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            <span class="results-student-id">
+                                {{ result.student.admission_no or '-' }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            <span class="results-roll-badge">
+                                {{ result.student.roll_no or '-' }}
+                            </span>
+                        </td>
+
+
+                        <td>
+
+                            <div class="results-student-cell">
+
+                                <div class="results-student-avatar">
+                                    <i class="bi bi-person"></i>
+                                </div>
+
+                                <strong>
+                                    {{ result.student.full_name }}
+                                </strong>
+
+                            </div>
+
+                        </td>
+
+
+                        <td>
+                            <span class="results-marks">
+                                {{ "%.2f"|format(result.total_marks) }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            <span class="results-obtained">
+                                {{ "%.2f"|format(result.obtained_marks) }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            <span class="results-percentage">
+                                {{ "%.2f"|format(result.percentage) }}%
+                            </span>
+                        </td>
+
+
+                        <td>
+
+                            {% if result.grade == "Pending" %}
+
+                                <span class="results-grade-pending">
+                                    Pending
+                                </span>
+
+                            {% elif result.grade == "F" %}
+
+                                <span class="results-grade-fail">
+                                    F
+                                </span>
+
+                            {% else %}
+
+                                <span class="results-grade-badge">
+                                    {{ result.grade }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            {% if result.status == "Pass" %}
+
+                                <span class="results-status-pass">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Pass
+                                </span>
+
+                            {% elif result.status == "Fail" %}
+
+                                <span class="results-status-fail">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    Fail
+                                </span>
+
+                            {% else %}
+
+                                <span class="results-status-incomplete">
+                                    <i class="bi bi-clock-fill"></i>
+                                    Incomplete
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            <a
+                                href="{{ url_for(
+                                    'result_card',
+                                    exam_id=exam.id,
+                                    student_id=result.student.id
+                                ) }}"
+                                class="results-view-card-btn"
+                            >
+                                <i class="bi bi-eye"></i>
+                                View Card
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="10">
+
+                            <div class="results-empty-state">
+
+                                <div class="results-empty-icon">
+                                    <i class="bi bi-clipboard-x"></i>
+                                </div>
+
+                                <h3>No Students Found</h3>
+
+                                <p>
+                                    No students found for this exam's class.
+                                </p>
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- IMPORTANT NOTE -->
+        <div class="results-important-note">
+
+            <div class="results-note-icon">
+                <i class="bi bi-info-circle"></i>
+            </div>
+
+            <div>
+                <strong>Important Information</strong>
+
+                <p>
+                    A result is marked Complete only when marks are entered
+                    for every subject in the exam. Missing marks appear as
+                    Pending; they are not treated as zero marks for a completed
+                    result.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

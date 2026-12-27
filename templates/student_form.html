@@ -1,0 +1,248 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | SchoolDesk{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="student-form-page-header mb-4">
+
+    <div class="student-form-header-icon">
+        <i class="bi bi-person-plus-fill"></i>
+    </div>
+
+    <div>
+        <h1>{{ page_title }}</h1>
+        <p>Add and manage student admission information.</p>
+    </div>
+
+</div>
+
+
+<!-- STUDENT FORM CARD -->
+<div class="student-form-card">
+
+    <div class="student-form-card-header">
+        <div>
+            <h2>
+                <i class="bi bi-person-lines-fill"></i>
+                Student Information
+            </h2>
+            <p>Complete the information below to save the student record.</p>
+        </div>
+    </div>
+
+
+    <form method="post">
+
+        <!-- ADMISSION INFORMATION -->
+        <div class="student-form-section">
+
+            <div class="student-form-section-title">
+                <i class="bi bi-journal-check"></i>
+                Admission Information
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <label class="form-label">Admission Number <span>*</span></label>
+                    <input
+                        class="form-control"
+                        name="admission_no"
+                        required
+                        maxlength="30"
+                        placeholder="Enter admission number"
+                        value="{{ student.get('admission_no', '') }}"
+                    >
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Roll Number <span>*</span></label>
+                    <input
+                        class="form-control"
+                        name="roll_no"
+                        required
+                        maxlength="30"
+                        placeholder="Enter roll number"
+                        value="{{ student.get('roll_no', '') }}"
+                    >
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Admission Date <span>*</span></label>
+                    <input
+                        class="form-control"
+                        type="date"
+                        name="admission_date"
+                        required
+                        value="{{ student.get('admission_date', '') }}"
+                    >
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PERSONAL INFORMATION -->
+        <div class="student-form-section">
+
+            <div class="student-form-section-title">
+                <i class="bi bi-person-fill"></i>
+                Personal Information
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <label class="form-label">Student Full Name <span>*</span></label>
+                    <input
+                        class="form-control"
+                        name="full_name"
+                        required
+                        maxlength="120"
+                        placeholder="Enter student full name"
+                        value="{{ student.get('full_name', '') }}"
+                    >
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Father / Guardian Name <span>*</span></label>
+                    <input
+                        class="form-control"
+                        name="father_name"
+                        required
+                        maxlength="120"
+                        placeholder="Enter father or guardian name"
+                        value="{{ student.get('father_name', '') }}"
+                    >
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Gender <span>*</span></label>
+                    <select class="form-select" name="gender" required>
+
+                        <option value="">Choose Gender</option>
+
+                        {% for gender in ['Female', 'Male', 'Other'] %}
+                        <option value="{{ gender }}" {% if student.get('gender') == gender %}selected{% endif %}>
+                            {{ gender }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Date of Birth</label>
+                    <input
+                        class="form-control"
+                        type="date"
+                        name="date_of_birth"
+                        value="{{ student.get('date_of_birth', '') }}"
+                    >
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ACADEMIC INFORMATION -->
+        <div class="student-form-section">
+
+            <div class="student-form-section-title">
+                <i class="bi bi-mortarboard-fill"></i>
+                Academic Information
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <label class="form-label">Class <span>*</span></label>
+                    <input
+                        class="form-control"
+                        name="class_name"
+                        required
+                        maxlength="50"
+                        placeholder="e.g. Class 5"
+                        value="{{ student.get('class_name', '') }}"
+                    >
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Section</label>
+                    <input
+                        class="form-control"
+                        name="section"
+                        maxlength="30"
+                        placeholder="e.g. A"
+                        value="{{ student.get('section', '') }}"
+                    >
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CONTACT INFORMATION -->
+        <div class="student-form-section">
+
+            <div class="student-form-section-title">
+                <i class="bi bi-telephone-fill"></i>
+                Contact Information
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-12">
+                    <label class="form-label">Parent / Guardian Phone</label>
+                    <input
+                        class="form-control"
+                        type="tel"
+                        name="phone"
+                        maxlength="30"
+                        placeholder="Enter parent or guardian phone"
+                        value="{{ student.get('phone', '') }}"
+                    >
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Address</label>
+                    <textarea
+                        class="form-control"
+                        name="address"
+                        rows="3"
+                        maxlength="500"
+                        placeholder="Enter complete address"
+                    >{{ student.get('address', '') }}</textarea>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- FORM ACTIONS -->
+        <div class="student-form-actions">
+
+            <a href="{{ url_for('students') }}" class="student-cancel-btn">
+                <i class="bi bi-x-circle"></i>
+                Cancel
+            </a>
+
+            <button class="student-save-btn" type="submit">
+                <i class="bi bi-check-circle-fill"></i>
+                Save Student
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

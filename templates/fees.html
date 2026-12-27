@@ -1,0 +1,561 @@
+
+{% extends "base.html" %}
+
+{% block title %}Fee Management | SchoolDesk{% endblock %}
+
+{% block content %}
+
+<div class="fees-page">
+
+    <!-- PAGE HEADER -->
+    <div class="fees-page-header">
+        <div class="fees-page-heading">
+            <div class="fees-header-icon">
+                <i class="bi bi-wallet2"></i>
+            </div>
+
+            <div>
+                <p class="fees-eyebrow">SCHOOL FINANCE</p>
+                <h1>Fee Management</h1>
+                <p class="fees-subtitle">
+                    Manage monthly fees and review annual fee collection.
+                </p>
+            </div>
+        </div>
+
+        <div class="fees-header-actions">
+            <a href="{{ url_for('fee_settings') }}" class="fees-settings-btn">
+                <i class="bi bi-gear"></i>
+                Fee Settings
+            </a>
+
+            <a href="{{ url_for('other_fees') }}" class="fees-other-btn">
+                <i class="bi bi-receipt"></i>
+                Annual / Admission / Paper Fees
+            </a>
+        </div>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert {% if category == 'error' %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show fees-alert" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- MONTHLY SUMMARY -->
+    <div class="fees-summary-section">
+
+        <div class="fees-section-heading">
+            <div>
+                <p class="fees-section-eyebrow">MONTHLY COLLECTION</p>
+                <h4>Monthly Fee Summary</h4>
+            </div>
+
+            <span class="fees-period-badge">
+                <i class="bi bi-calendar3"></i>
+                {{ current_month }}
+            </span>
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-lg-4 col-md-6">
+                <div class="fees-summary-card fees-due-card">
+                    <div class="fees-summary-top">
+                        <div>
+                            <p>Monthly Fee Due</p>
+                            <h3>Rs. {{ "%.2f"|format(total_due) }}</h3>
+                        </div>
+                        <div class="fees-summary-icon">
+                            <i class="bi bi-wallet"></i>
+                        </div>
+                    </div>
+                    <div class="fees-summary-bottom">
+                        <span>Total expected monthly fees</span>
+                        <i class="bi bi-arrow-up-right"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="fees-summary-card fees-collected-card">
+                    <div class="fees-summary-top">
+                        <div>
+                            <p>Monthly Fee Collected</p>
+                            <h3>Rs. {{ "%.2f"|format(total_paid) }}</h3>
+                        </div>
+                        <div class="fees-summary-icon">
+                            <i class="bi bi-cash-stack"></i>
+                        </div>
+                    </div>
+                    <div class="fees-summary-bottom">
+                        <span>Total payments received</span>
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="fees-summary-card fees-balance-card">
+                    <div class="fees-summary-top">
+                        <div>
+                            <p>Monthly Balance</p>
+                            <h3>Rs. {{ "%.2f"|format(total_balance) }}</h3>
+                        </div>
+                        <div class="fees-summary-icon">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                    </div>
+                    <div class="fees-summary-bottom">
+                        <span>Remaining monthly amount</span>
+                        <i class="bi bi-exclamation-circle"></i>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ANNUAL SUMMARY -->
+    <div class="fees-summary-section">
+
+        <div class="fees-section-heading">
+            <div>
+                <p class="fees-section-eyebrow">YEARLY COLLECTION</p>
+                <h4>Annual Fee Summary</h4>
+            </div>
+
+            <span class="fees-period-badge">
+                <i class="bi bi-calendar-range"></i>
+                {{ current_month[:4] }}
+            </span>
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-lg-4 col-md-6">
+                <div class="fees-summary-card fees-annual-due-card">
+                    <div class="fees-summary-top">
+                        <div>
+                            <p>Annual Fee Expected</p>
+                            <h3>Rs. {{ "%.2f"|format(annual_total_due) }}</h3>
+                        </div>
+                        <div class="fees-summary-icon">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                    </div>
+                    <div class="fees-summary-bottom">
+                        <span>Total yearly expected fees</span>
+                        <i class="bi bi-arrow-up-right"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="fees-summary-card fees-annual-collected-card">
+                    <div class="fees-summary-top">
+                        <div>
+                            <p>Annual Fee Collected</p>
+                            <h3>Rs. {{ "%.2f"|format(annual_total_paid) }}</h3>
+                        </div>
+                        <div class="fees-summary-icon">
+                            <i class="bi bi-piggy-bank"></i>
+                        </div>
+                    </div>
+                    <div class="fees-summary-bottom">
+                        <span>Total yearly payments received</span>
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="fees-summary-card fees-annual-balance-card">
+                    <div class="fees-summary-top">
+                        <div>
+                            <p>Annual Fee Balance</p>
+                            <h3>Rs. {{ "%.2f"|format(annual_total_balance) }}</h3>
+                        </div>
+                        <div class="fees-summary-icon">
+                            <i class="bi bi-clipboard-data"></i>
+                        </div>
+                    </div>
+                    <div class="fees-summary-bottom">
+                        <span>Remaining yearly amount</span>
+                        <i class="bi bi-exclamation-circle"></i>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CREATE MONTHLY FEE RECORD -->
+    <div class="fees-form-card">
+
+        <div class="fees-card-header">
+            <div class="fees-card-heading">
+                <div class="fees-card-icon">
+                    <i class="bi bi-plus-circle"></i>
+                </div>
+
+                <div>
+                    <h5>Create Monthly Fee Record</h5>
+                    <p>Add a monthly fee record for a student.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="fees-form-body">
+            <form method="POST" action="{{ url_for('fees') }}">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-lg-4 col-md-6">
+                        <label for="student_id" class="fees-form-label">
+                            Select Student
+                        </label>
+
+                        <select name="student_id" id="student_id"
+                                class="form-select fees-form-control" required>
+                            <option value="">Select Student</option>
+
+                            {% for student in students %}
+                                <option value="{{ student.id }}">
+                                    {{ student.full_name }} — {{ student.class_name }}
+                                    {% if student.section %}({{ student.section }}){% endif %}
+                                    | {{ student.admission_no }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <label for="fee_month" class="fees-form-label">
+                            Fee Month
+                        </label>
+
+                        <input type="month"
+                               name="fee_month"
+                               id="fee_month"
+                               class="form-control fees-form-control"
+                               value="{{ current_month }}"
+                               required>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <label for="due_date" class="fees-form-label">
+                            Due Date
+                        </label>
+
+                        <input type="date"
+                               name="due_date"
+                               id="due_date"
+                               class="form-control fees-form-control"
+                               value="{{ today }}"
+                               required>
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+                        <button type="submit" class="fees-create-btn">
+                            <i class="bi bi-plus-lg"></i>
+                            Create Record
+                        </button>
+                    </div>
+
+                </div>
+
+                <div class="fees-form-note">
+                    <i class="bi bi-info-circle"></i>
+                    The monthly fee amount is taken from the selected student's class fee settings.
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- MONTHLY FEE RECORDS -->
+    <div class="fees-records-card">
+
+        <div class="fees-records-header">
+
+            <div class="fees-card-heading">
+                <div class="fees-card-icon">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+
+                <div>
+                    <h5>Monthly Fee Records</h5>
+                    <p>View payments, outstanding balances and fee history.</p>
+                </div>
+            </div>
+
+            <form method="GET" action="{{ url_for('fees') }}"
+                  class="fees-search-form">
+
+                <div class="fees-search-input-wrap">
+                    <i class="bi bi-search"></i>
+                    <input type="search"
+                           name="q"
+                           class="form-control"
+                           placeholder="Search student or month"
+                           value="{{ search_term }}">
+                </div>
+
+                <button type="submit" class="fees-search-btn">
+                    Search
+                </button>
+
+                {% if search_term %}
+                    <a href="{{ url_for('fees') }}" class="fees-clear-btn">
+                        Clear
+                    </a>
+                {% endif %}
+
+            </form>
+
+        </div>
+
+        <div class="table-responsive">
+            <table class="table fees-modern-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Class</th>
+                        <th>Month</th>
+                        <th>Monthly Due</th>
+                        <th>Paid</th>
+                        <th>Balance</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for fee in fee_records %}
+                        <tr>
+
+                            <td>
+                                <div class="fees-student-cell">
+                                    <div class="fees-student-avatar">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+
+                                    <div>
+                                        <div class="fees-student-name">
+                                            {{ fee.full_name }}
+                                        </div>
+                                        <small>{{ fee.admission_no }}</small>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="fees-class-badge">
+                                    {{ fee.class_name }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="fees-month-text">
+                                    <i class="bi bi-calendar3"></i>
+                                    {{ fee.fee_month }}
+                                </span>
+                            </td>
+
+                            <td class="fees-amount">
+                                Rs. {{ "%.2f"|format(fee.amount_due) }}
+                            </td>
+
+                            <td class="fees-paid-amount">
+                                Rs. {{ "%.2f"|format(fee.amount_paid) }}
+                            </td>
+
+                            <td>
+                                <span class="{% if fee.balance > 0 %}fees-balance-amount{% else %}fees-zero-balance{% endif %}">
+                                    Rs. {{ "%.2f"|format(fee.balance) }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="fees-due-date">
+                                    {{ fee.due_date }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if fee.balance <= 0 %}
+                                    <span class="fees-status-paid">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Paid
+                                    </span>
+                                {% elif fee.amount_paid > 0 %}
+                                    <span class="fees-status-partial">
+                                        <i class="bi bi-clock-fill"></i>
+                                        Partial
+                                    </span>
+                                {% else %}
+                                    <span class="fees-status-unpaid">
+                                        <i class="bi bi-exclamation-circle-fill"></i>
+                                        Unpaid
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="fees-action-buttons">
+
+                                    {% if fee.balance > 0 %}
+                                        <button type="button"
+                                                class="fees-receive-btn"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#paymentModal{{ fee.fee_id }}">
+                                            <i class="bi bi-cash"></i>
+                                            Receive
+                                        </button>
+                                    {% endif %}
+
+                                    <a href="{{ url_for('fee_payment_history', fee_id=fee.fee_id) }}"
+                                       class="fees-history-btn">
+                                        <i class="bi bi-clock-history"></i>
+                                        History
+                                    </a>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+                        <tr>
+                            <td colspan="9">
+                                <div class="fees-no-records">
+                                    <i class="bi bi-receipt"></i>
+                                    <h6>No Monthly Fee Records Found</h6>
+                                    <p>Monthly fee records will appear here.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+    <!-- PAYMENT MODALS -->
+    {% for fee in fee_records %}
+        {% if fee.balance > 0 %}
+
+            <div class="modal fade" id="paymentModal{{ fee.fee_id }}"
+                 tabindex="-1" aria-hidden="true">
+
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content fees-payment-modal">
+
+                        <form method="POST"
+                              action="{{ url_for('add_fee_payment', fee_id=fee.fee_id) }}">
+
+                            <div class="modal-header fees-modal-header">
+                                <div>
+                                    <h5 class="modal-title">Receive Monthly Fee</h5>
+                                    <p class="mb-0">Record a student fee payment.</p>
+                                </div>
+
+                                <button type="button" class="btn-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                            </div>
+
+                            <div class="modal-body">
+
+                                <div class="fees-payment-student">
+                                    <span>Student</span>
+                                    <strong>{{ fee.full_name }}</strong>
+                                </div>
+
+                                <div class="fees-payment-detail">
+                                    <span>Fee Month</span>
+                                    <strong>{{ fee.fee_month }}</strong>
+                                </div>
+
+                                <div class="fees-payment-balance">
+                                    <span>Remaining Balance</span>
+                                    <strong>Rs. {{ "%.2f"|format(fee.balance) }}</strong>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="fees-form-label">
+                                        Amount Received (Rs.)
+                                    </label>
+
+                                    <input type="number"
+                                           name="amount_paid"
+                                           class="form-control fees-form-control"
+                                           min="0.01"
+                                           max="{{ fee.balance }}"
+                                           step="0.01"
+                                           required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="fees-form-label">
+                                        Payment Date
+                                    </label>
+
+                                    <input type="date"
+                                           name="payment_date"
+                                           class="form-control fees-form-control"
+                                           value="{{ today }}"
+                                           required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="fees-form-label">
+                                        Notes (Optional)
+                                    </label>
+
+                                    <input type="text"
+                                           name="notes"
+                                           class="form-control fees-form-control"
+                                           maxlength="250">
+                                </div>
+
+                            </div>
+
+                            <div class="modal-footer fees-modal-footer">
+                                <button type="button"
+                                        class="fees-modal-cancel-btn"
+                                        data-bs-dismiss="modal">
+                                    Cancel
+                                </button>
+
+                                <button type="submit" class="fees-modal-save-btn">
+                                    <i class="bi bi-check-lg"></i>
+                                    Save Payment
+                                </button>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+
+        {% endif %}
+    {% endfor %}
+
+</div>
+
+{% endblock %}
