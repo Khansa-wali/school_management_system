@@ -1,7 +1,42 @@
 # SchoolDesk: School Management System
 
 A web-based application that helps schools manage students, teachers, attendance, fees and examination results in one place.
+## Demo
+[Watch the demo video] https://drive.google.com/file/d/18gFQt5eS0EmMfd5oNtVVOSGIGaQtryqx/view?usp=sharing
+## Screenshots
 
+### Login
+![Login page](screenshots/Login_page.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Student Records
+![Student records](screenshots/students_record.png)
+
+### Teacher Records
+![Teacher records](screenshots/teacher_record.png)
+
+### Attendance Register
+![Attendance register](screenshots/ateendance_register.png)
+
+### Attendance History
+![Attendance history](screenshots/Attendance_history.png)
+
+### Fee Records
+![Fee records](screenshots/fee_record.png)
+
+### Fee Settings
+![Fee settings](screenshots/Fee_setting.png)
+
+### Examination Management
+![Examination management](screenshots/Examination_management.png)
+
+### Exam Results
+![Exam results](screenshots/Exam_results.png)
+
+### Settings and Backup
+![Settings and backup](screenshots/backup_setting.png)
 ## Features
 
 | Module | Capabilities |
